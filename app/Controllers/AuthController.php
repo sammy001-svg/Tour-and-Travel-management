@@ -3,6 +3,7 @@ namespace App\Controllers;
 
 use App\Core\ActivityLog;
 use App\Core\Auth;
+use App\Core\Config;
 use App\Core\Controller;
 use App\Core\Database;
 use App\Core\Logger;
@@ -72,8 +73,18 @@ class AuthController extends Controller
 
         $user = $result['user'];
 
-        // Send OTP to email and phone if enabled
-        if (Settings::bool('user_otp_enabled', true)) {
+        // Login OTP.
+        //
+        // Skipped in the development environment: there is no mail server
+        // or SMS gateway locally, so a code could never arrive and would
+        // lock a developer out of their own system. On production, where
+        // delivery is configured, the 'user_otp_enabled' setting decides
+        // (on by default). Set that setting to 0 to switch it off on the
+        // live site as well.
+        $otpOn = Settings::bool('user_otp_enabled', true)
+              && Config::get('app.env') !== 'development';
+
+        if ($otpOn) {
             $issued = UserOtp::issue((int) $user['id'], $user['email']);
 
             if (!$issued['ok']) {

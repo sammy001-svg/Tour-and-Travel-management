@@ -45,6 +45,7 @@ use App\Controllers\StaffNotificationController;
 use App\Controllers\SubscriptionController;
 use App\Controllers\SettingsController;
 use App\Controllers\SupplierController;
+use App\Controllers\TourPackageController;
 use App\Controllers\SmsCampaignController;
 use App\Controllers\SocialController;
 use App\Controllers\ThreadController;
@@ -466,6 +467,23 @@ $r->group(['auth'], function ($r) {
              ['permission:records.delete', 'permission:purchases.delete', 'csrf']);
     $r->post('/purchase-orders/{id}/delete',  [PurchaseOrderController::class, 'destroy'],
              ['permission:records.delete', 'permission:purchases.delete', 'csrf']);
+
+    // -- Tour packages (the catalogue of tours we sell)
+    //
+    // Registered before the {id} routes so /tour-packages/create is not
+    // read as a request for the package numbered "create".
+    $r->group(['permission:packages.view'], function ($r) {
+        $r->get('/tour-packages',           [TourPackageController::class, 'index']);
+        $r->get('/tour-packages/create',    [TourPackageController::class, 'create']);
+        $r->get('/tour-packages/{id}',      [TourPackageController::class, 'show']);
+        $r->get('/tour-packages/{id}/edit', [TourPackageController::class, 'edit']);
+    });
+
+    $r->group(['permission:packages.manage', 'csrf'], function ($r) {
+        $r->post('/tour-packages',             [TourPackageController::class, 'store']);
+        $r->post('/tour-packages/{id}',        [TourPackageController::class, 'update']);
+        $r->post('/tour-packages/{id}/delete', [TourPackageController::class, 'destroy'], ['permission:records.delete']);
+    });
 
     // -- Services
     $r->group(['permission:services.view'], function ($r) {

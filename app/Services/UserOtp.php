@@ -1,6 +1,7 @@
 <?php
 namespace App\Services;
 
+use App\Core\Config;
 use App\Core\Database;
 use App\Core\Logger;
 use App\Core\Settings;
@@ -128,6 +129,24 @@ class UserOtp
         $errors  = [];
 
         $smsText = "{$company}: Your login verification code is {$code}. It expires in {$minutes} minutes. Do not share it with anyone.";
+
+        // Development convenience. On a local machine neither the mail
+        // server nor the SMS gateway is configured, so the code can never
+        // reach the person signing in — which would lock a developer out
+        // of their own system at the OTP screen. In the development
+        // environment only, write the code to the application log
+        // (storage/logs/app-YYYY-MM-DD.log) so it can be read from there.
+        //
+        // This is guarded hard on app.env: production is never
+        // 'development', has real delivery configured, and never logs a
+        // code. It changes nothing about how the OTP is checked.
+        if (Config::get('app.env') === 'development') {
+            Logger::info(
+                'DEV login OTP for ' . $email . ' is ' . $code
+                . ' (valid ' . $minutes . ' min). This line is written in the '
+                . "development environment only.\n"
+            );
+        }
 
         // 1. Send via Email
         if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL)) {

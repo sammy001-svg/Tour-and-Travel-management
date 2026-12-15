@@ -59,6 +59,12 @@ class Auth
         'services.view'     => ['admin', 'manager', 'finance', 'sales', 'production', 'reception', 'staff', 'designer'],
         'services.manage'   => ['admin', 'manager'],
 
+        // The tour catalogue — the trips we sell. Anyone client-facing may
+        // look one up to answer a question or quote from it; changing what
+        // is offered and at what price is a management decision.
+        'packages.view'     => ['admin', 'manager', 'finance', 'sales', 'reception', 'staff'],
+        'packages.manage'   => ['admin', 'manager'],
+
         'clients.view'      => ['admin', 'manager', 'finance', 'sales', 'production', 'reception', 'staff', 'designer', 'social', 'social_manager'],
         'clients.manage'    => ['admin', 'manager', 'sales', 'reception'],
         'clients.delete'    => ['admin'],
@@ -229,6 +235,7 @@ class Auth
 
         'documents'     => ['Quotations & invoices', 'Proposals, quotations, invoices and receipts'],
 
+        'packages'      => ['Tour packages',    'The tours we sell'],
         'services'      => ['Services',         'The price list'],
         'subscriptions' => ['Recurring',        'Hosting, domains and retainers'],
         'inventory'     => ['Inventory',        'Stock on the shelf'],

@@ -145,6 +145,28 @@ if ($me) {
       </a>
 
       <?php
+        // ── Tours ────────────────────────────────────────────────────────────
+        // The heart of the business: the trips we sell and, in time, the
+        // bookings made against them.
+      ?>
+      <?php if (can('packages.view')): ?>
+        <details class="nav-group" data-nav-group="tours"
+                 <?= $navOpen('/tour-packages', '/bookings') ? 'open' : '' ?>>
+          <summary class="nav-group__label">
+            <?= icon('map-pin', 'nav-group__icon') ?>
+            <span class="nav-group__text">Tours</span>
+            <span class="nav-group__dot" aria-hidden="true"></span>
+            <?= icon('chevron-down', 'nav-group__caret') ?>
+          </summary>
+          <div class="nav-group__items">
+            <a class="nav-link <?= is_active_nav('/tour-packages') ? 'is-active' : '' ?>" href="<?= url('/tour-packages') ?>">
+              <?= icon('package', 'nav-link__icon') ?> Tour packages
+            </a>
+          </div>
+        </details>
+      <?php endif; ?>
+
+      <?php
         // ── Sales ──────────────────────────────────────────────────────────
         $showSales = can('leads.view') || can('clients.view') || can('letters.view');
       ?>
