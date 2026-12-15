@@ -103,10 +103,8 @@ class ThreadController extends Controller
     private function recordExists(string $type, int $id): bool
     {
         $table = match ($type) {
-            'job'      => 'jobs',
             'client'   => 'clients',
             'document' => 'documents',
-            'artwork'  => 'artwork_requests',
             'lead'     => 'leads',
             default    => null,
         };

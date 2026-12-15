@@ -107,12 +107,6 @@ $greeting = $hour < 12 ? 'Good morning' : ($hour < 17 ? 'Good afternoon' : 'Good
         $tiles[] = ['quotations', 'file-text', (int) $counts['open_quotes'], 'Open quotations', ''];
         $tiles[] = ['invoices?status=overdue', 'alert-triangle', (int) $counts['overdue_invoices'], 'Overdue invoices', 'text-red'];
     }
-    if (can('jobs.view')) {
-        $tiles[] = ['jobs', 'printer', (int) $jobCounts['active'], 'Jobs on the floor', ''];
-        if ((int) $jobCounts['overdue'] > 0) {
-            $tiles[] = ['jobs', 'clock', (int) $jobCounts['overdue'], 'Jobs past deadline', 'text-red'];
-        }
-    }
     if (can('inventory.view')) {
         $tiles[] = ['inventory?stock=low', 'package', (int) $counts['low_stock'], 'Low stock items', 'text-amber'];
     }
@@ -200,49 +194,6 @@ $greeting = $hour < 12 ? 'Good morning' : ($hour < 17 ? 'Good afternoon' : 'Good
                   <td class="actions">
                     <a class="btn btn--outline btn--sm" href="<?= url('/invoices/' . $inv['id']) ?>"><?= icon('eye') ?></a>
                   </td>
-                </tr>
-              <?php endforeach; ?>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    <?php endif; ?>
-
-    <?php if (can('jobs.view') && $urgentJobs): ?>
-      <div class="card">
-        <div class="card__head">
-          <?= icon('printer') ?>
-          <div>
-            <div class="card__title">On the floor</div>
-            <div class="card__sub">Highest priority and nearest deadline first</div>
-          </div>
-          <div class="card__actions">
-            <a class="btn btn--ghost btn--sm" href="<?= url('/jobs') ?>">Job board</a>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table class="table table--compact">
-            <thead><tr><th>Job</th><th>Client</th><th>Stage</th><th>Deadline</th><th>Assigned</th></tr></thead>
-            <tbody>
-              <?php foreach ($urgentJobs as $j):
-                  $late = $j['due_date'] && strtotime($j['due_date']) < time();
-              ?>
-                <tr>
-                  <td>
-                    <a class="table__primary" href="<?= url('/jobs/' . $j['id']) ?>"><?= e($j['job_number']) ?></a>
-                    <div class="table__muted"><?= e(str_excerpt($j['title'], 38)) ?></div>
-                  </td>
-                  <td class="text-sm"><?= e($j['client_name']) ?></td>
-                  <td>
-                    <span class="badge <?= $j['stage'] === 'on_hold' ? 'badge--amber' : 'badge--navy' ?>">
-                      <?= e(\App\Controllers\JobController::STAGES[$j['stage']]['label'] ?? label_of($j['stage'])) ?>
-                    </span>
-                  </td>
-                  <td class="text-sm <?= $late ? 'text-red fw-600' : '' ?>">
-                    <?= $j['due_date'] ? e(fdate($j['due_date'], 'D d M, H:i')) : '—' ?>
-                    <?php if ($late): ?><div class="text-xs">overdue</div><?php endif; ?>
-                  </td>
-                  <td class="text-sm"><?= e($j['assignee_name'] ?: 'Unassigned') ?></td>
                 </tr>
               <?php endforeach; ?>
             </tbody>

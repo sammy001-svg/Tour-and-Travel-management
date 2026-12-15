@@ -112,8 +112,6 @@ class ExpenseController extends Controller
             'expense'    => null,
             'categories' => $this->categories(),
             'clients'    => Database::all("SELECT id, name FROM clients WHERE status='active' ORDER BY name"),
-            'jobs'       => $this->openJobs(),
-            'preJobId'   => (int) $request->query('job_id', 0),
             'preClientId'=> (int) $request->query('client_id', 0),
             'methods'    => self::METHODS,
         ]);
@@ -156,8 +154,6 @@ class ExpenseController extends Controller
             'expense'    => $expense,
             'categories' => $this->categories(),
             'clients'    => Database::all("SELECT id, name FROM clients WHERE status='active' ORDER BY name"),
-            'jobs'       => $this->openJobs((int) $expense['job_id']),
-            'preJobId'   => (int) $expense['job_id'],
             'preClientId'=> (int) $expense['client_id'],
             'methods'    => self::METHODS,
         ]);
@@ -267,7 +263,6 @@ class ExpenseController extends Controller
             'expense_date'   => (string) $request->input('expense_date', date('Y-m-d')),
             'is_billable'    => $request->bool('is_billable') ? 1 : 0,
             'client_id'      => $request->int('client_id') ?: null,
-            'job_id'         => $request->int('job_id') ?: null,
         ];
     }
 
@@ -285,21 +280,5 @@ class ExpenseController extends Controller
     private function categories(): array
     {
         return Database::all("SELECT id, name FROM categories WHERE type = 'expense' ORDER BY name");
-    }
-
-    /**
-     * Jobs a cost can be booked against — open ones, plus whichever job this
-     * expense is already attached to so an edit never loses the link.
-     */
-    private function openJobs(int $includeId = 0): array
-    {
-        return Database::all(
-            "SELECT j.id, j.job_number, j.title, c.name AS client_name
-               FROM jobs j JOIN clients c ON c.id = j.client_id
-              WHERE j.stage NOT IN ('delivered','cancelled') OR j.id = :include
-           ORDER BY j.created_at DESC
-              LIMIT 200",
-            ['include' => $includeId]
-        );
     }
 }

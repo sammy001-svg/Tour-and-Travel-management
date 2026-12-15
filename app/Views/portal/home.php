@@ -80,38 +80,6 @@ $tone = static fn(string $s): string => match ($s) {
     </section>
   <?php endif; ?>
 
-  <?php // Pending proof alert — the one action that needs their response before work can continue. ?>
-  <?php if ($pendingProofs > 0): ?>
-    <div class="portal-alert-action" id="pending-proofs-alert">
-      <div class="portal-alert-action__icon"><?= icon('image') ?></div>
-      <div class="portal-alert-action__body">
-        <div class="fw-600">
-          <?= (int) $pendingProofs ?> proof<?= $pendingProofs === 1 ? '' : 's' ?> waiting for your approval
-        </div>
-        <div class="text-sm text-muted">Look them over and let us know if you are happy to proceed.</div>
-      </div>
-      <a class="btn btn--primary" href="<?= url('/portal/jobs') ?>">
-        Review <?= icon('arrow-right') ?>
-      </a>
-    </div>
-  <?php endif; ?>
-
-  <?php // Pending briefs alert ?>
-  <?php if ($pendingBriefs > 0): ?>
-    <div class="portal-alert-action portal-alert-action--blue" id="pending-briefs-alert">
-      <div class="portal-alert-action__icon"><?= icon('file-text') ?></div>
-      <div class="portal-alert-action__body">
-        <div class="fw-600">
-          <?= (int) $pendingBriefs ?> brief<?= $pendingBriefs === 1 ? '' : 's' ?> waiting for your input
-        </div>
-        <div class="text-sm text-muted">We need some details from you before we can start quoting.</div>
-      </div>
-      <a class="btn btn--outline" href="<?= url('/portal/briefs') ?>">
-        Open <?= icon('arrow-right') ?>
-      </a>
-    </div>
-  <?php endif; ?>
-
   <div class="portal-stats">
     <a class="portal-stat" href="<?= url('/portal/quotations') ?>">
       <span class="portal-stat__figure"><?= (int) $summary['quotations'] ?></span>
@@ -125,16 +93,6 @@ $tone = static fn(string $s): string => match ($s) {
       <span class="portal-stat__figure"><?= (int) $summary['invoices'] ?></span>
       <span class="portal-stat__label">Invoices</span>
     </a>
-
-    <?php if ($activeJobs > 0): ?>
-      <a class="portal-stat" href="<?= url('/portal/jobs') ?>">
-        <span class="portal-stat__figure"><?= (int) $activeJobs ?></span>
-        <span class="portal-stat__label">Active jobs</span>
-        <?php if ($pendingProofs > 0): ?>
-          <span class="portal-stat__note"><?= (int) $pendingProofs ?> need your approval</span>
-        <?php endif; ?>
-      </a>
-    <?php endif; ?>
 
     <a class="portal-stat" href="<?= url('/portal/statement') ?>">
       <span class="portal-stat__figure portal-stat__figure--icon"><?= icon('file-text') ?></span>
@@ -271,8 +229,8 @@ $tone = static fn(string $s): string => match ($s) {
           <a class="portal-act" href="<?= url('/portal/uploads') ?>">
             <?= icon('paperclip') ?>
             <span>
-              <strong>Send us artwork</strong>
-              <em>Logos, print-ready files, photographs</em>
+              <strong>Send us files</strong>
+              <em>Documents, photographs, anything we need from you</em>
             </span>
           </a>
           <a class="portal-act" href="<?= url('/portal/requests') ?>">

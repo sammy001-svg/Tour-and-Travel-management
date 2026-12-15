@@ -149,12 +149,6 @@ class PaymentPoster
                 'payment_id' => $paymentId,
             ]);
         }
-
-        // And the partner who introduced them, if there is one. This is
-        // the moment their commission is earned, so it is the one they
-        // most want to hear about. Outside the try above on purpose: the
-        // client's receipt failing is no reason to skip the partner's.
-        PartnerAlerts::paymentTaken($paymentId);
     }
 
     /**
@@ -190,12 +184,6 @@ class PaymentPoster
             'balance'     => $balance,
             'status'      => $status,
         ], ['id' => $documentId]);
-
-        // Partner commission is earned as the customer pays, so it belongs
-        // exactly here: the one place a payment can move an invoice, and the
-        // one that reverse() comes through as well. Hooking it anywhere else
-        // would mean a reversed payment left the commission behind it.
-        Commission::sync($documentId);
     }
 
     /**

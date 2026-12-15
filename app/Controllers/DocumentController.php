@@ -191,12 +191,6 @@ class DocumentController extends Controller
         // administrator raised it themselves it waits to be approved.
         DocumentApproval::afterSave($id, $type);
 
-        // If this is a partner's customer, tell them work is happening on
-        // their account — they cannot raise any of this themselves, so
-        // otherwise they would only find out by signing in and looking.
-        // Skips drafts, and never fires twice for one document.
-        \App\Services\PartnerAlerts::documentRaised($id);
-
         if (DocumentApproval::governs($type) && !DocumentApproval::canApprove()) {
             Session::success(
                 self::TYPES[$type]['label'] . ' created and sent for approval. '
@@ -356,14 +350,6 @@ class DocumentController extends Controller
             ['id' => $doc['id']]
         );
 
-        // A production job may already have been raised from this document.
-        $job = Database::first(
-            "SELECT id, job_number, stage FROM jobs
-              WHERE document_id = :id AND stage <> 'cancelled'
-           ORDER BY id DESC LIMIT 1",
-            ['id' => $doc['id']]
-        );
-
         $emailOn = Settings::bool('smtp_enabled');
         $smsOn   = Settings::bool('sms_enabled');
 
@@ -413,7 +399,6 @@ class DocumentController extends Controller
             'payments'    => $payments,
             'related'     => $related,
             'pendingStk'  => $pendingStk,
-            'job'         => $job,
             'stkEnabled'  => Settings::bool('kopokopo_enabled'),
             'emailOn'     => $emailOn,
             'smsOn'       => $smsOn,

@@ -201,11 +201,11 @@ check "/dashboard" 302 "GET /dashboard after logout -> redirect"
 echo ""
 echo "=== The welcome screen ==="
 
-# An animated panel in front of the sign-in form, on all four doors.
+# An animated panel in front of the sign-in form, on every door.
 # Almost everything asserted here is about it getting out of the way
 # again: a sign-in page that an animation can leave shut is an office
 # that cannot start work.
-for door in /login /portal/login /partners/login /signin; do
+for door in /login /portal/login /signin; do
   BODY=$(curl -s "$BASE$door")
   has "the welcome screen is on $door" "$BODY" 'class="intro"'
 done

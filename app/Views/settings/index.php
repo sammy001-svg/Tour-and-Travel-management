@@ -590,8 +590,8 @@ $tabUrl = static fn(string $t): string => url('/settings?tab=' . $t);
       <div class="alert__body">
         <strong>Set your public address before relying on scheduled messages.</strong>
         <code>app.url</code> is empty in <code>config/config.php</code>. Messages you send
-        by hand are fine, but cron has no web request to work from — so reminders,
-        receipts and proof approvals would carry links pointing at
+        by hand are fine, but cron has no web request to work from — so reminders
+        and receipts would carry links pointing at
         <code>localhost</code>. Cron holds them back until this is set.
       </div>
     </div>
@@ -1016,11 +1016,7 @@ $tabUrl = static fn(string $t): string => url('/settings?tab=' . $t);
             <code>{balance}</code> <code>{issue_date}</code> <code>{due_date}</code> <code>{valid_until}</code>
             <code>{days_overdue}</code> <code>{days_to_due}</code> <code>{days_to_expiry}</code><br>
             <strong>Payments:</strong> <code>{paid_now}</code> <code>{payment_ref}</code> <code>{method}</code>
-            <code>{paid_for}</code><br>
-            <strong>Jobs:</strong> <code>{job_number}</code> <code>{job_title}</code> <code>{job_stage}</code><br>
-            <strong>Deliveries:</strong> <code>{dn_number}</code> <code>{delivery_date}</code>
-            <code>{delivered_to}</code> <code>{delivery_address}</code> <code>{delivered_by}</code>
-            <code>{vehicle_reg}</code> <code>{received_by}</code>
+            <code>{paid_for}</code>
           </div>
         </div>
       </div>

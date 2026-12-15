@@ -33,8 +33,8 @@ require_once APP_PATH . '/Views/partials/icons.php';
         <div class="empty__icon"><?= icon('bell') ?></div>
         <div class="empty__title"><?= $mentions ? 'No mentions' : ($unread ? 'Nothing unread' : 'Nothing yet') ?></div>
         <p class="empty__text">
-          You will be told here when artwork is allocated to you, a client
-          approves something, or work reaches your part of the process.
+          You will be told here when something needs you — a document waiting
+          for approval, a client message, or work allocated to you.
         </p>
       </div>
     </div>

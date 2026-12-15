@@ -20,8 +20,6 @@ $line  = '#DDE4EC';
 $bg    = '#F3F6F9';
 
 $doc       = $context['document'] ?? null;
-$job       = $context['job'] ?? null;
-$delivery  = $context['delivery'] ?? null;
 $statement = $context['statement'] ?? null;
 $link      = $context['link'] ?? '';
 
@@ -85,7 +83,7 @@ if ($doc && !empty($doc['id'])) {
             <?= e($company['name']) ?>
           </td>
           <td align="right" style="color:#8FB3D9;font-size:12px">
-            <?= e($context['doc_number'] ?? ($context['job_number'] ?? '')) ?>
+            <?= e($context['doc_number'] ?? '') ?>
           </td>
         </tr>
         <?php if (!empty($company['tagline'])): ?>
@@ -281,35 +279,6 @@ if ($doc && !empty($doc['id'])) {
           <?php endif; ?>
         <?php endif; ?>
 
-        <?php
-        /**
-         * Detail rows for a job or a delivery. Built as a list first so the
-         * markup stays one table however many fields are actually present —
-         * an empty row in an email reads as a mistake.
-         */
-        $rows = [];
-
-        if ($job) {
-            $rows['Order number'] = $context['job_number'] ?? '';
-            $rows['Description']  = $context['job_title'] ?? '';
-            $rows['Stage']        = $context['job_stage'] ?? '';
-            $rows['Expected by']  = $context['due_date'] ?? '';
-            $rows['Invoice']      = $context['doc_number'] ?? '';
-        } elseif ($delivery) {
-            $rows['Delivery note'] = $context['dn_number'] ?? '';
-            $rows['Order number']  = $context['job_number'] ?? '';
-            $rows['Item']          = $context['job_title'] ?? '';
-            $rows['Delivery date'] = $context['delivery_date'] ?? '';
-            $rows['Deliver to']    = $context['delivered_to'] ?? '';
-            $rows['Address']       = $context['delivery_address'] ?? '';
-            $rows['Brought by']    = $context['delivered_by'] ?? '';
-            $rows['Vehicle']       = $context['vehicle_reg'] ?? '';
-            $rows['Received by']   = $context['received_by'] ?? '';
-        }
-
-        $rows = array_filter($rows, static fn($v): bool => trim((string) $v) !== '');
-        ?>
-
         <?php if ($statement !== null): ?>
           <!-- Statement: the balance, then how overdue it is. Enough for the
                client to act on without opening the link. -->
@@ -360,26 +329,6 @@ if ($doc && !empty($doc['id'])) {
               </tr>
             </table>
           <?php endif; ?>
-        <?php endif; ?>
-
-        <?php if ($rows !== []): ?>
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
-                 style="border:1px solid <?= $line ?>;border-radius:6px;margin-bottom:20px">
-          <tr>
-            <td style="padding:14px 16px;font-size:13px">
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-                <?php $first = true; foreach ($rows as $label => $value): ?>
-                <tr>
-                  <td style="color:<?= $muted ?>;padding:3px 0;vertical-align:top"><?= e($label) ?></td>
-                  <td align="right" style="padding:3px 0;<?= $first ? 'font-weight:bold' : '' ?>">
-                    <?= e($value) ?>
-                  </td>
-                </tr>
-                <?php $first = false; endforeach; ?>
-              </table>
-            </td>
-          </tr>
-          </table>
         <?php endif; ?>
 
         <?php if ($link !== ''): ?>

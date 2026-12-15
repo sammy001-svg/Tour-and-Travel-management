@@ -26,7 +26,7 @@ const NETWORK_TIMEOUT_MS = 3500;
  */
 const NEVER_CACHE = [
   '/login', '/logout', '/sw.js', '/offline/precache',
-  '/files/', '/proof/', '/webhooks/',
+  '/files/', '/webhooks/',
 ];
 
 self.addEventListener('install', (event) => {

@@ -201,7 +201,7 @@ $MYSQL -e "DELETE FROM notifications WHERE recipient IN ('codeprobe@example.test
 
 $PHP "$ROOT/tests/helpers/dispatch_codes.php" > /dev/null
 
-for pair in "client_otp 123456" "partner_code 654321"; do
+for pair in "client_otp 123456"; do
   set -- $pair
   eq "the $1 email carries the code" \
      "$(q "SELECT COUNT(*) FROM notifications WHERE channel='email' AND event='$1' AND body LIKE '%$2%';")" "1"

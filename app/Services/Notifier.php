@@ -31,54 +31,17 @@ class Notifier
         'payment_received'    => 'Payment received in full',
         'receipt_issued'      => 'Receipt issued',
 
-        // Production
-        'proof_ready'         => 'Proof ready for client approval',
-        'job_in_production'   => 'Job has gone into production',
-        'job_ready'           => 'Job ready for collection',
-
-        // Delivery
-        'delivery_dispatched' => 'Delivery dispatched — on the way',
-        'delivery_confirmed'  => 'Delivery received and signed for',
-
         // Account
         'statement_sent'      => 'Statement of account',
 
-        // Artwork
-        'artwork_ready'       => 'Artwork ready for client approval',
-        'artwork_approved'    => 'Artwork approved — thank you',
-
-        // Asking a client what they want
-        'job_request'         => 'Asking a client to fill in a job brief',
-
         // Client portal
-        'client_otp'          => 'Verification code for the client portal',
-
-        // Partners
         //
         // Registered here as well as dispatched, because this list is what
         // the Settings screen offers to write a template for. An event
         // missing from it can still be sent — with the event name as the
         // subject, no body, and no SMS at all, because there is no
         // template for one.
-        'partner_code'        => 'Verification code for the partner portal',
-        'partner_approved'    => 'Partner application approved',
-        'partner_paid'        => 'Commission paid out to a partner',
-
-        // Keeping a partner told about their own customers. They cannot
-        // raise a quotation, an invoice or a payment themselves — that is
-        // ours to do — so without these they would only find out what has
-        // happened on their account by logging in and looking.
-        'partner_client_registered' => 'A partner has registered a customer',
-        'partner_document'          => 'Quotation or invoice raised for a partner\'s customer',
-        'partner_payment'           => 'A partner\'s customer has paid',
-
-        // Bulk SMS — the platform customers and partners send their own
-        // texts through. BulkSms\Alerts is what sends these.
-        'bulk_campaign_done'   => 'SMS campaign finished sending',
-        'bulk_low_balance'     => 'SMS balance running low',
-        'bulk_topup'           => 'SMS units added to an account',
-        'bulk_sender_approved' => 'Sender ID approved',
-        'bulk_sender_rejected' => 'Sender ID not approved',
+        'client_otp'          => 'Verification code for the client portal',
     ];
 
     /**
@@ -90,25 +53,16 @@ class Notifier
     public const SHORT_TOKEN_LENGTH = 10;
 
     /**
-     * Events whose message is about a job or a delivery rather than a
-     * document. The email template uses this to pick the detail block.
-     */
-    public const JOB_EVENTS = [
-        'proof_ready', 'job_in_production', 'job_ready',
-        'delivery_dispatched', 'delivery_confirmed',
-    ];
-
-    /**
      * Events that go to one recipient and no other, whatever else is on
      * the client's record.
      *
      * A client may list four addresses and three numbers, and every
-     * invoice, quotation and delivery note should reach all of them. A
-     * verification code is the exception: it is a credential, and copying
-     * it to the whole accounts department hands everyone in it a way into
-     * somebody else's portal. So a code goes where it was asked for.
+     * invoice and quotation should reach all of them. A verification code
+     * is the exception: it is a credential, and copying it to the whole
+     * accounts department hands everyone in it a way into somebody else's
+     * portal. So a code goes where it was asked for.
      */
-    public const PRIVATE_EVENTS = ['client_otp', 'partner_code'];
+    public const PRIVATE_EVENTS = ['client_otp'];
 
     // -- Queueing ------------------------------------------------------
 
@@ -308,8 +262,8 @@ class Notifier
      * The address in the context comes first — it is the one on the client
      * record, the one printed on the document — then every other contact
      * on file for the same client. Where there is no client behind the
-     * message, which is most of the internal and partner events, the list
-     * is just the one address, and the caller does not have to know the
+     * message, which is most of the internal events, the list is just the
+     * one address, and the caller does not have to know the
      * difference.
      *
      * @param  string $channel 'email' or 'sms'
@@ -525,70 +479,6 @@ class Notifier
         ];
     }
 
-    public static function jobContext(array $job): array
-    {
-        $stages = [
-            'pending' => 'Queued', 'artwork' => 'Artwork', 'proof_sent' => 'Proof sent',
-            'approved' => 'Approved', 'production' => 'In production', 'finishing' => 'Finishing',
-            'ready' => 'Ready', 'delivered' => 'Delivered', 'on_hold' => 'On hold',
-            'cancelled' => 'Cancelled',
-        ];
-
-        return [
-            'entity_type'  => 'job',
-            'entity_id'    => (int) $job['id'],
-            'client_id'    => (int) $job['client_id'],
-            'client_name'  => $job['client_name'] ?? '',
-            'contact_name' => self::firstName($job['client_contact'] ?? ($job['client_name'] ?? '')),
-            'email'        => $job['client_email'] ?? '',
-            'phone'        => $job['client_phone'] ?? '',
-            'company_name' => Settings::get('company_name', 'Shanfix Technology'),
-            'company_phone'=> Settings::get('company_phone', ''),
-            'company_address' => Settings::get('company_address', ''),
-            'job_number'   => $job['job_number'] ?? '',
-            'job_title'    => $job['title'] ?? '',
-            'job_stage'    => $stages[$job['stage'] ?? ''] ?? ucfirst((string) ($job['stage'] ?? '')),
-            'description'  => $job['description'] ?? '',
-            'due_date'     => fdate($job['due_date'] ?? null),
-            'doc_number'   => $job['doc_number'] ?? '',
-            'link'         => '',
-            'job'          => $job,
-        ];
-    }
-
-    /**
-     * Context for a delivery note. Carries the details a client actually
-     * wants when something is on its way: who is bringing it, in what, and
-     * where to.
-     */
-    public static function deliveryContext(array $note): array
-    {
-        return [
-            'entity_type'   => 'delivery_note',
-            'entity_id'     => (int) $note['id'],
-            'client_id'     => (int) $note['client_id'],
-            'client_name'   => $note['client_name'] ?? '',
-            'contact_name'  => self::firstName($note['client_contact'] ?? ($note['client_name'] ?? '')),
-            'email'         => $note['client_email'] ?? '',
-            'phone'         => $note['client_phone'] ?? '',
-            'company_name'  => Settings::get('company_name', 'Shanfix Technology'),
-            'company_phone' => Settings::get('company_phone', ''),
-            'dn_number'     => $note['dn_number'] ?? '',
-            'job_number'    => $note['job_number'] ?? '',
-            'doc_number'    => $note['doc_number'] ?? '',
-            'job_title'     => $note['job_title'] ?? '',
-            'delivery_date' => fdate($note['delivery_date'] ?? null),
-            'delivered_to'  => $note['delivered_to'] ?? '',
-            'delivery_address' => $note['delivery_address'] ?? '',
-            'delivered_by'  => $note['delivered_by'] ?? '',
-            'vehicle_reg'   => $note['vehicle_reg'] ?? '',
-            'received_by'   => $note['received_by'] ?? '',
-            'received_at'   => fdate($note['received_at'] ?? null),
-            'link'          => '',
-            'delivery'      => $note,
-        ];
-    }
-
     /**
      * Context for a statement of account.
      *
@@ -651,46 +541,6 @@ class Notifier
         return (string) $days;
     }
 
-    /**
-     * The newest proof still awaiting a decision on this job, with a share
-     * token minted if it does not have one yet.
-     *
-     * Returns null when there is nothing pending — a proof_ready message
-     * with no proof behind it would only confuse the client.
-     *
-     * @return array{id:int, token:string, link:string, short_link:string}|null
-     */
-    public static function pendingProof(int $jobId): ?array
-    {
-        $proof = Database::first(
-            "SELECT id, public_token, version
-               FROM job_files
-              WHERE job_id = :id AND file_type = 'proof' AND status = 'pending'
-           ORDER BY version DESC, id DESC
-              LIMIT 1",
-            ['id' => $jobId]
-        );
-
-        if (!$proof) {
-            return null;
-        }
-
-        $token = (string) ($proof['public_token'] ?? '');
-
-        if ($token === '') {
-            $token = bin2hex(random_bytes(24));   // 48 hex chars
-            Database::update('job_files', ['public_token' => $token], ['id' => $proof['id']]);
-        }
-
-        return [
-            'id'         => (int) $proof['id'],
-            'version'    => (int) $proof['version'],
-            'token'      => $token,
-            'link'       => self::absoluteUrl('/proof/' . $token),
-            'short_link' => self::absoluteUrl('/p/' . substr($token, 0, self::SHORT_TOKEN_LENGTH)),
-        ];
-    }
-
     /** Mint a share token the first time a document needs a public link. */
     public static function ensureToken(int $documentId, ?string $existing = null): string
     {
@@ -744,7 +594,7 @@ class Notifier
      *
      * In a web request the host header stands in for a missing app.url, so
      * links come out right. Cron has no request: the fallback resolves to
-     * "localhost", and every share link, proof link and logo in a reminder
+     * "localhost", and every share link and logo in a reminder
      * would point at the server's own loopback address. Better to hold the
      * message than to send a dead link to a customer.
      */

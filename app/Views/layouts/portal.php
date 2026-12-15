@@ -2,12 +2,10 @@
 /**
  * The customer portal's shell.
  *
- * The navigation is down the side, the same shape as the staff system's.
- * It was across the top, which worked while there were eight links and
- * stopped working when Bulk SMS arrived with seven of its own: a row that
- * wraps onto three lines is not a menu, it is a wall. Down the side the
- * list can group itself, say which section you are in, and grow again
- * without being redesigned.
+ * The navigation is down the side, the same shape as the staff system's:
+ * a row that wraps onto three lines is not a menu, it is a wall. Down the
+ * side the list can group itself, say which section you are in, and grow
+ * again without being redesigned.
  *
  * The shell classes (.layout, .sidebar, .main, .topbar) are the staff
  * system's, so the small-screen drawer, its scrim and the toggle button
@@ -28,8 +26,6 @@ $here = rtrim((string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), 
 $on   = static fn(string $p): bool => str_ends_with($here, $p);
 $in   = static fn(string $p): bool => str_contains($here, $p);
 
-$smsOn = Settings::bool('bulk_sms_enabled', true);
-
 // Badge counts — fetched once per page load from indexed queries.
 $portalClientId    = $portalUser ? ($portalUser['client_id'] ?? null) : null;
 $notifUnread       = $portalClientId ? ClientNotifier::unreadCount((int) $portalClientId) : 0;
@@ -40,12 +36,9 @@ $msgUnread         = $portalClientId ? ClientNotifier::unreadMessages((int) $por
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<?php // The system shares a domain with the company website now, so a
-      // crawler that finds its way in would otherwise index the sign-in
-      // page, the portals and every URL it can reach from them. None of
-      // this belongs in a search result: it is a business system, not
-      // publishing. robots.txt asks crawlers not to fetch these; this
-      // says not to list them even if a URL turns up elsewhere. ?>
+<?php // A business system, not publishing: none of it belongs in a
+      // search result. robots.txt asks crawlers not to fetch anything;
+      // this says not to list a page even if its URL turns up elsewhere. ?>
 <meta name="robots" content="noindex, nofollow">
 <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
 <title><?= e($title ?? 'Your account') ?> · <?= e($brand['name']) ?></title>
@@ -135,20 +128,14 @@ $msgUnread         = $portalClientId ? ClientNotifier::unreadMessages((int) $por
       </a>
 
       <div class="nav-group__label">Working with us</div>
-      <a class="nav-link <?= $in('/portal/jobs') ? 'is-active' : '' ?>" href="<?= url('/portal/jobs') ?>">
-        <?= icon('briefcase', 'nav-link__icon') ?> My jobs
-      </a>
       <a class="nav-link <?= $on('/portal/catalogue') ? 'is-active' : '' ?>" href="<?= url('/portal/catalogue') ?>">
         <?= icon('package', 'nav-link__icon') ?> What we do
       </a>
       <a class="nav-link <?= $on('/portal/requests') ? 'is-active' : '' ?>" href="<?= url('/portal/requests') ?>">
         <?= icon('inbox', 'nav-link__icon') ?> My requests
       </a>
-      <a class="nav-link <?= $on('/portal/briefs') ? 'is-active' : '' ?>" href="<?= url('/portal/briefs') ?>">
-        <?= icon('clipboard', 'nav-link__icon') ?> Briefs
-      </a>
       <a class="nav-link <?= $on('/portal/uploads') ? 'is-active' : '' ?>" href="<?= url('/portal/uploads') ?>">
-        <?= icon('paperclip', 'nav-link__icon') ?> Send artwork
+        <?= icon('paperclip', 'nav-link__icon') ?> Send us files
       </a>
 
       <div class="nav-group__label">Your account &amp; help</div>
@@ -170,48 +157,6 @@ $msgUnread         = $portalClientId ? ClientNotifier::unreadMessages((int) $por
           <span class="nav-link-badge"><?= $msgUnread > 9 ? '9+' : (int) $msgUnread ?></span>
         <?php endif; ?>
       </div>
-
-      <?php // Only when we actually sell SMS. A link to a product that is
-            // switched off is a promise we cannot keep. ?>
-      <?php if ($smsOn): ?>
-        <div class="nav-group__label">Bulk SMS</div>
-        <a class="nav-link <?= $on('/portal/sms') ? 'is-active' : '' ?>" href="<?= url('/portal/sms') ?>">
-          <?= icon('send', 'nav-link__icon') ?> Send a message
-        </a>
-        <a class="nav-link <?= $in('/portal/sms/campaigns') ? 'is-active' : '' ?>" href="<?= url('/portal/sms/campaigns') ?>">
-          <?= icon('layers', 'nav-link__icon') ?> Campaigns
-        </a>
-        <a class="nav-link <?= $on('/portal/sms/send-file') ? 'is-active' : '' ?>" href="<?= url('/portal/sms/send-file') ?>">
-          <?= icon('file-text', 'nav-link__icon') ?> Send from a file
-        </a>
-        <a class="nav-link <?= $on('/portal/sms/scheduled') ? 'is-active' : '' ?>" href="<?= url('/portal/sms/scheduled') ?>">
-          <?= icon('clock', 'nav-link__icon') ?> Scheduled
-        </a>
-        <a class="nav-link <?= $in('/portal/sms/contacts') ? 'is-active' : '' ?>" href="<?= url('/portal/sms/contacts') ?>">
-          <?= icon('users', 'nav-link__icon') ?> Contacts
-        </a>
-        <a class="nav-link <?= $on('/portal/sms/groups') ? 'is-active' : '' ?>" href="<?= url('/portal/sms/groups') ?>">
-          <?= icon('list', 'nav-link__icon') ?> Contact lists
-        </a>
-        <a class="nav-link <?= $on('/portal/sms/templates') ? 'is-active' : '' ?>" href="<?= url('/portal/sms/templates') ?>">
-          <?= icon('file-text', 'nav-link__icon') ?> Saved messages
-        </a>
-        <a class="nav-link <?= $on('/portal/sms/reports') ? 'is-active' : '' ?>" href="<?= url('/portal/sms/reports') ?>">
-          <?= icon('activity', 'nav-link__icon') ?> Delivery reports
-        </a>
-        <a class="nav-link <?= $on('/portal/sms/senders') ? 'is-active' : '' ?>" href="<?= url('/portal/sms/senders') ?>">
-          <?= icon('shield', 'nav-link__icon') ?> Sender IDs
-        </a>
-        <a class="nav-link <?= $in('/portal/sms/buy') ? 'is-active' : '' ?>" href="<?= url('/portal/sms/buy') ?>">
-          <?= icon('credit-card', 'nav-link__icon') ?> Buy units
-        </a>
-        <a class="nav-link <?= $in('/portal/sms/api') ? 'is-active' : '' ?>" href="<?= url('/portal/sms/api') ?>">
-          <?= icon('code', 'nav-link__icon') ?> Developer API
-        </a>
-        <a class="nav-link <?= $on('/portal/sms/settings') ? 'is-active' : '' ?>" href="<?= url('/portal/sms/settings') ?>">
-          <?= icon('sliders', 'nav-link__icon') ?> SMS settings
-        </a>
-      <?php endif; ?>
     </nav>
   </aside>
 

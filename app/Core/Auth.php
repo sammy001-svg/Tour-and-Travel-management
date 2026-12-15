@@ -72,34 +72,10 @@ class Auth
         // thread keeps the record either way.
         'records.delete'    => ['admin'],
 
-        // Asking a client what they want, and reading what they said.
-        // Reception raise these at the counter, so they are included.
-        'requests.view'     => ['admin', 'manager', 'sales', 'production', 'reception', 'designer', 'staff'],
-        'requests.manage'   => ['admin', 'manager', 'sales', 'reception'],
-
         // Company letters. Anyone client-facing may read what was sent;
         // writing one puts the company's name on it, so that is narrower.
         'letters.view'      => ['admin', 'manager', 'sales', 'finance', 'reception'],
         'letters.manage'    => ['admin', 'manager', 'sales'],
-
-        // Partners, and what they are owed.
-        //
-        // Sales are the contact point: they look after the relationship,
-        // answer the partner's questions and see everything about the
-        // account. What they cannot do is bring a partner into existence,
-        // decide an application, move a rate, or pay one — each of those
-        // commits the business to money, and none of them is a
-        // relationship job.
-        //
-        // The split is deliberate rather than one 'partners.manage' doing
-        // all of it, because "look after them" and "commit us to paying
-        // them" are different authorities that happen to touch the same
-        // record.
-        'partners.view'     => ['admin', 'manager', 'sales', 'finance'],
-        'partners.create'   => ['admin'],
-        'partners.manage'   => ['admin', 'manager'],
-        'partners.assign'   => ['admin', 'manager'],
-        'partners.pay'      => ['admin', 'finance'],
 
         'leads.view'        => ['admin', 'manager', 'sales', 'reception', 'staff'],
         // Everyone else sees only the leads allocated to them. Reception
@@ -111,16 +87,6 @@ class Auth
         'documents.view'    => ['admin', 'manager', 'finance', 'sales', 'production', 'reception', 'staff', 'designer'],
         'documents.manage'  => ['admin', 'manager', 'finance', 'sales', 'reception'],
         'documents.delete'  => ['admin', 'manager'],
-
-        // Production floor
-        'jobs.view'         => ['admin', 'manager', 'finance', 'sales', 'production', 'reception', 'staff', 'designer'],
-        'jobs.manage'       => ['admin', 'manager', 'production'],
-        'jobs.delete'       => ['admin', 'manager'],
-        'jobs.assign'       => ['admin', 'manager', 'production'],
-        'jobs.cost'         => ['admin', 'manager', 'finance'],
-
-        'delivery.view'     => ['admin', 'manager', 'finance', 'sales', 'production', 'reception'],
-        'delivery.manage'   => ['admin', 'manager', 'production'],
 
         // Reception may see what is owed and send an STK push to collect it,
         // but recording or reversing a payment stays with finance.
@@ -146,7 +112,7 @@ class Auth
         // is a place it can leak from.
         //
         // Preparing a payroll and approving one are deliberately different
-        // authorities, as with a partner payout: whoever works out what
+        // authorities: whoever works out what
         // everybody is paid should not also be the person who signs it
         // off, and paying it is finance's job either way.
         'hr.view'           => ['admin', 'hr'],
@@ -231,24 +197,6 @@ class Auth
         // a single message to one client.
         'sms.campaign'      => ['admin', 'manager'],
 
-        // The Bulk SMS platform customers and partners send through.
-        // Seeing it answers "why has my client not got their texts",
-        // which sales and finance are asked. Moving units and approving
-        // sender IDs is money and the networks' paperwork. The gateway
-        // keys send as the whole company and are admin's alone.
-        'bulksms.view'      => ['admin', 'manager', 'finance', 'sales'],
-        'bulksms.manage'    => ['admin', 'manager', 'finance'],
-        'bulksms.approve'   => ['admin', 'manager'],
-        'bulksms.settings'  => ['admin'],
-
-        // Artwork. A designer works their own queue and sends proofs to a
-        // client; allocating the work is for whoever runs the studio.
-        'artwork.view'      => ['admin', 'manager', 'designer', 'sales', 'production', 'reception', 'social', 'social_manager'],
-        'artwork.manage'    => ['admin', 'manager', 'designer', 'sales', 'reception'],
-        'artwork.assign'    => ['admin', 'manager'],
-        'artwork.design'    => ['admin', 'manager', 'designer'],
-        'artwork.delete'    => ['admin', 'manager'],
-
         'users.view'        => ['admin'],
         'users.manage'      => ['admin'],
         'settings.manage'   => ['admin'],
@@ -258,8 +206,8 @@ class Auth
     /**
      * The permission map, arranged the way somebody thinks about it.
      *
-     * The map above is grouped by prefix already — 'jobs.view',
-     * 'jobs.manage' — so the grouping is taken from that rather than
+     * The map above is grouped by prefix already — 'clients.view',
+     * 'clients.manage' — so the grouping is taken from that rather than
      * listed twice and left to drift. This only supplies the words:
      * what to call the module, and one line on what it is for.
      *
@@ -277,14 +225,9 @@ class Auth
 
         'leads'         => ['Leads',            'Enquiries before they become clients'],
         'clients'       => ['Clients',          'The client list and everything on it'],
-        'requests'      => ['Job briefs',       'What a client has asked for'],
         'letters'       => ['Letters',          'Company letters under our name'],
 
         'documents'     => ['Quotations & invoices', 'Proposals, quotations, invoices and receipts'],
-
-        'artwork'       => ['Artwork',          'Design work, proofs and client approvals'],
-        'jobs'          => ['Job board',        'Work on the production floor'],
-        'delivery'      => ['Delivery notes',   'What left the workshop and who signed for it'],
 
         'services'      => ['Services',         'The price list'],
         'subscriptions' => ['Recurring',        'Hosting, domains and retainers'],
@@ -295,8 +238,6 @@ class Auth
         'expenses'      => ['Expenses',         'Money out'],
         'reports'       => ['Reports',          'The numbers, across everything'],
 
-        'partners'      => ['Partners',         'The reseller programme and what they are owed'],
-
         'mail'          => ['Email',            'Their own mailbox — never anybody else\'s'],
         'whatsapp'      => ['WhatsApp',         'The company WhatsApp number'],
         'chat'          => ['Team chat',        'Colleagues talking to each other'],
@@ -304,7 +245,6 @@ class Auth
 
         'sms'           => ['Text our clients', 'Sending a text to every client at once'],
         'social'        => ['Social media',     'What we post, when it goes out and how it did'],
-        'bulksms'       => ['SMS platform',     'The product customers and partners send through'],
 
         'hr'            => ['Staff records',    'Employee records, ID numbers, bank details'],
         'payroll'       => ['Payroll',          'What everybody is paid'],
@@ -337,21 +277,16 @@ class Auth
         'receive'   => ['Receive', 'Book goods in against an order'],
         'settings'  => ['Settings', 'Change how it is configured'],
         'moderate'  => ['Moderate', 'Put people into a channel or take them out'],
-        'cost'      => ['See costs', 'What a job costs us, not only what it sells for'],
         'run'       => ['Prepare', 'Work out what everybody is owed'],
         'stk'       => ['Ask for payment', 'Send an M-Pesa prompt to a phone'],
         'campaign'  => ['Send a campaign', 'Text every client at once — this spends SMS units'],
-        'design'    => ['Do the design', 'Work the artwork queue'],
         'view_all'  => ['See everybody\'s', 'Not only the ones allocated to them'],
     ];
 
     /** The exceptions, where the module changes what a word means. */
     private const ACTION_OVERRIDES = [
-        'partners.manage'   => ['Change the arrangement', 'Decide applications and move rates'],
-        'partners.pay'      => ['Pay them', 'Release a payout, and see their bank details'],
         'payroll.approve'   => ['Approve a payroll', 'Sign off what HR prepared'],
         'records.delete'    => ['Delete anything', 'Needed on top of the module\'s own permission'],
-        'bulksms.settings'  => ['Gateway keys', 'These send as the whole company'],
         'users.manage'      => ['Add and change people', 'Including what everybody else may do'],
     ];
 

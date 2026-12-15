@@ -1,6 +1,6 @@
 <?php
 /**
- * The sign-in shell, used by all four doors.
+ * The sign-in shell, used by every door.
  *
  * A split page: the photograph on one side, the form on the other. It
  * used to be a card floating in the middle of a photograph that had been
@@ -12,12 +12,12 @@
  * colour, so contrast is a property of the layout rather than something
  * bought by ruining the image.
  *
- * Staff, customers and partners arrive at different addresses and cannot
- * use each other's accounts, but they are signing in to the same company:
- * one shell, told apart by a labelled badge rather than built three times.
+ * Staff and customers arrive at different addresses and cannot use each
+ * other's accounts, but they are signing in to the same company: one
+ * shell, told apart by a labelled badge rather than built twice.
  *
- * Set $authKind to 'client', 'partner' or 'staff'; 'none' is a real
- * answer for the chooser, which is not a door.
+ * Set $authKind to 'client' or 'staff'; 'none' is a real answer for the
+ * chooser, which is not a door.
  */
 require_once APP_PATH . '/Views/partials/icons.php';
 
@@ -27,7 +27,6 @@ $kind  = $authKind ?? 'staff';
 $kinds = [
     'staff'   => ['Staff sign-in',   'briefcase', 'login__kind--staff'],
     'client'  => ['Customer portal', 'user',      'login__kind--client'],
-    'partner' => ['Partner portal',  'users',     'login__kind--partner'],
 ];
 
 $badge   = $kinds[$kind] ?? null;
@@ -63,7 +62,7 @@ $bg = inline_image($bgFile, 1_200_000) ?? $bg;
 
 // ── The welcome intro ───────────────────────────────────────────────
 //
-// Plays on a fresh arrival at any of the four doors, every time, and is
+// Plays on a fresh arrival at any of the doors, every time, and is
 // skipped when the page is carrying something the person needs to read.
 // Somebody whose password was refused, or who has just been signed out
 // by a timeout, is being told something — holding that behind four
@@ -187,8 +186,8 @@ $logoSrc = inline_image($logoFile) ?? url('/brand/logo');
       <?php endif; ?>
 
       <?php // What is behind the door, for the person deciding whether
-            // they are at the right one. Customers and partners only:
-            // staff know what this is.
+            // they are at the right one. Customers only: staff know what
+            // this is.
             //
             // Each line is checked against the setting that turns it on.
             // Promising a customer they can pay here, when payments are
@@ -201,10 +200,7 @@ $logoSrc = inline_image($logoFile) ?? url('/brand/logo');
             <li><?= icon('credit-card') ?><span>Pay an invoice by M-Pesa</span></li>
           <?php endif; ?>
           <?php if (\App\Core\Settings::bool('portal_uploads_enabled', true)): ?>
-            <li><?= icon('paperclip') ?><span>Send us artwork for printing</span></li>
-          <?php endif; ?>
-          <?php if (\App\Core\Settings::bool('bulk_sms_enabled', true)): ?>
-            <li><?= icon('message') ?><span>Send bulk SMS to your own customers</span></li>
+            <li><?= icon('paperclip') ?><span>Send us documents and files</span></li>
           <?php endif; ?>
           <li><?= icon('repeat') ?><span>See what renews, and when</span></li>
         </ul>

@@ -2,8 +2,8 @@
 /**
  * Discussion attached to a record. Dropped into any show page with:
  *
- *   $threadType = 'job'; $threadId = (int) $job['id'];
- *   $threadTitle = $job['job_number'];
+ *   $threadType = 'client'; $threadId = (int) $client['id'];
+ *   $threadTitle = $client['name'];
  *   require APP_PATH . '/Views/partials/thread.php';
  *
  * @var string $threadType

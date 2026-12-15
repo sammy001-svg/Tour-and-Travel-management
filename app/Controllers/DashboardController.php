@@ -131,28 +131,6 @@ class DashboardController extends Controller
               LIMIT 6'
         );
 
-        // Production: what is due or late on the floor.
-        $jobCounts = Database::first(
-            "SELECT
-                COUNT(CASE WHEN stage NOT IN ('delivered','cancelled') THEN 1 END) AS active,
-                COUNT(CASE WHEN stage NOT IN ('delivered','cancelled')
-                            AND due_date IS NOT NULL AND due_date < NOW() THEN 1 END) AS overdue,
-                COUNT(CASE WHEN stage = 'ready' THEN 1 END) AS ready
-               FROM jobs"
-        );
-
-        $urgentJobs = Database::all(
-            "SELECT j.id, j.job_number, j.title, j.stage, j.priority, j.due_date,
-                    c.name AS client_name, u.name AS assignee_name
-               FROM jobs j
-               JOIN clients c ON c.id = j.client_id
-          LEFT JOIN users u ON u.id = j.assigned_to
-              WHERE j.stage NOT IN ('delivered','cancelled')
-           ORDER BY FIELD(j.priority,'urgent','high','normal','low'),
-                    j.due_date IS NULL, j.due_date ASC
-              LIMIT 6"
-        );
-
         // Six-month cash trend for the mini chart.
         // Two queries a month for six months, feeding a chart only the
         // finance side is shown. Not worth running for anyone else.
@@ -207,8 +185,6 @@ class DashboardController extends Controller
             'recentPayments'     => $recentPayments,
             'hotLeads'           => $hotLeads,
             'lowStock'           => $lowStock,
-            'jobCounts'          => $jobCounts,
-            'urgentJobs'         => $urgentJobs,
             'trend'              => $trend,
             'dueReminders'       => $myReminders !== [],
             'socialWidget'       => $socialWidget,
@@ -400,24 +376,6 @@ class DashboardController extends Controller
                     'label' => $r['company'] ?: $r['name'],
                     'meta'  => $r['lead_number'],
                     'url'   => url('/leads/' . $r['id']),
-                ];
-            }
-        }
-
-        if (Auth::can('jobs.view')) {
-            foreach (Database::all(
-                "SELECT j.id, j.job_number, j.title, c.name AS client_name
-                   FROM jobs j
-              LEFT JOIN clients c ON c.id = j.client_id
-                  WHERE j.job_number LIKE :q OR j.title LIKE :q2 OR c.name LIKE :q3
-               ORDER BY j.id DESC LIMIT 4",
-                ['q' => $like, 'q2' => $like, 'q3' => $like]
-            ) as $r) {
-                $out[] = [
-                    'kind'  => 'Job',
-                    'label' => $r['job_number'] . ($r['title'] ? ' — ' . $r['title'] : ''),
-                    'meta'  => $r['client_name'] ?? '',
-                    'url'   => url('/jobs/' . $r['id']),
                 ];
             }
         }

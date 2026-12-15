@@ -11,55 +11,30 @@
  * @var \App\Core\App $app
  */
 
-use App\Controllers\ArtworkController;
 use App\Controllers\BackupController;
-use App\Controllers\BulkSmsAdminController;
-use App\Controllers\BulkSmsApiController;
-use App\Controllers\BulkSmsTrafficController;
-use App\Controllers\BulkSmsWebhookController;
 use App\Controllers\AuthController;
 use App\Controllers\CatalogueImageController;
 use App\Controllers\ChatController;
 use App\Controllers\ClientController;
 use App\Controllers\DashboardController;
-use App\Controllers\DeliveryNoteController;
 use App\Controllers\DocumentController;
 use App\Controllers\EmployeeController;
 use App\Controllers\EquipmentController;
 use App\Controllers\ExpenseController;
 use App\Controllers\InventoryController;
-use App\Controllers\JobController;
-use App\Controllers\JobRequestController;
 use App\Controllers\LetterController;
-use App\Controllers\JobFileController;
-use App\Controllers\LiveChatApiController;
-use App\Controllers\NewsletterController;
 use App\Controllers\MailController;
-use App\Controllers\DemoRequestController;
-use App\Controllers\PortfolioController;
-use App\Controllers\TestimonialController;
-use App\Controllers\LiveChatController;
-use App\Controllers\LiveChatAdminController;
 use App\Controllers\LeadController;
 use App\Controllers\MeetingController;
 use App\Controllers\NotificationController;
-use App\Controllers\PartnerAuthController;
-use App\Controllers\PartnerAdminController;
-use App\Controllers\PartnerController;
-use App\Controllers\PartnerSmsController;
-use App\Controllers\PayoutController;
 use App\Controllers\PayrollController;
 use App\Controllers\PaymentController;
 use App\Controllers\PublicDocumentController;
 use App\Controllers\PublicMeetingController;
-use App\Controllers\PublicArtworkController;
-use App\Controllers\PublicJobRequestController;
 use App\Controllers\PortalAuthController;
 use App\Controllers\PortalController;
 use App\Controllers\PortalRequestController;
-use App\Controllers\PortalSmsController;
 use App\Controllers\PortalSupportController;
-use App\Controllers\PublicProofController;
 use App\Controllers\PublicStatementController;
 use App\Controllers\PurchaseOrderController;
 use App\Controllers\PwaController;
@@ -84,9 +59,9 @@ $r = $app->router();
 // ---------------------------------------------------------------------
 // Public
 // ---------------------------------------------------------------------
-// Three kinds of account sign in here and none of them works in the
-// others' form, so the front door asks which you are. Somebody already
-// signed in is sent straight to whichever of the three they are in.
+// Staff and clients sign in at different doors and neither account works
+// in the other's form, so the front door asks which you are. Somebody
+// already signed in is sent straight to whichever of the two they are in.
 // /signin is kept as a second address for the same page, for anyone who
 // has it bookmarked.
 $r->get('/',       [AuthController::class, 'choose']);
@@ -106,52 +81,6 @@ $r->post('/webhooks/kopokopo', [PaymentController::class, 'kopokopoCallback']);
 // is Meta, and what proves it is the signature on the body.
 $r->get('/webhooks/whatsapp',  [WhatsAppWebhookController::class, 'verify']);
 $r->post('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'receive']);
-
-// The Bulk SMS developer API — customers' own software sending through
-// us. The addresses and the JSON are the old platform's, because live
-// customers have them in their code. No session and no CSRF: the caller
-// is a program holding a key, checked against a stored hash.
-foreach ([
-    ['sendsms',  'send'],
-    ['bulksend', 'bulk'],
-    ['balance',  'balance'],
-    ['status',   'status'],
-    ['messages', 'messages'],
-] as [$endpoint, $action]) {
-    foreach (['/api/v1/' . $endpoint, '/api/v1/' . $endpoint . '.php'] as $path) {
-        $r->get($path,     [BulkSmsApiController::class, $action]);
-        $r->post($path,    [BulkSmsApiController::class, $action]);
-        $r->options($path, [BulkSmsApiController::class, 'preflight']);
-    }
-}
-
-// Live chat with people on the website — the widget on site/ talks to
-// this. Public by nature: no session and no CSRF, because the caller has
-// not signed in to anything. The conversation's own token stands in for
-// a session, and every action here is rate limited per address.
-$r->get ('/api/chat/hello', [LiveChatApiController::class, 'hello']);
-$r->post('/api/chat/start', [LiveChatApiController::class, 'start']);
-$r->post('/api/chat/send',  [LiveChatApiController::class, 'send']);
-$r->get ('/api/chat/poll',  [LiveChatApiController::class, 'poll']);
-$r->post('/api/chat/close', [LiveChatApiController::class, 'close']);
-$r->post('/api/chat/rate',  [LiveChatApiController::class, 'rate']);
-$r->post('/api/chat/contact', [LiveChatApiController::class, 'contact']);
-
-// The newsletter box in the website footer, and the page its unsubscribe
-// link opens. Public and sessionless: signing up needs only an address,
-// leaving needs only the token in the person's own link. Rate limited in
-// the controller instead of CSRF, which would protect nothing here.
-$r->post('/api/newsletter/subscribe', [NewsletterController::class, 'subscribe']);
-$r->get ('/newsletter/unsubscribe',   [NewsletterController::class, 'showUnsubscribe']);
-$r->post('/newsletter/unsubscribe',   [NewsletterController::class, 'unsubscribe']);
-
-// Bulk SMS delivery reports from Onfon. Public: the caller is Onfon's
-// server, optionally proving itself with ?token=. The .php address is the
-// one the old platform used and is what is typed into the Onfon portal.
-foreach (['/webhooks/sms-dlr', '/webhooks/sms-dlr.php'] as $dlr) {
-    $r->get($dlr,  [BulkSmsWebhookController::class, 'dlr']);
-    $r->post($dlr, [BulkSmsWebhookController::class, 'dlr']);
-}
 
 // ---------------------------------------------------------------------
 // Installable app
@@ -206,47 +135,22 @@ $r->post('/join/{token}/notes',       [PublicMeetingController::class, 'postNote
 $r->get('/join/{token}/signals',      [PublicMeetingController::class, 'signals']);
 $r->post('/join/{token}/signal',      [PublicMeetingController::class, 'signal'], ['csrf']);
 
-// Client-facing proof approval. Also no login — the token is the credential.
-// The client sees the artwork and approves it or asks for changes, which
-// moves the job exactly as a staff-recorded decision does.
-$r->get('/proof/{token}',          [PublicProofController::class, 'show']);
-$r->get('/proof/{token}/file',     [PublicProofController::class, 'file']);
-$r->post('/proof/{token}/decide',  [PublicProofController::class, 'decide'], ['csrf']);
-
-// Short form for SMS.
-$r->get('/p/{token}', [PublicProofController::class, 'show']);
-
-// The job brief a client fills in for us. Same token model: there is no
-// client login anywhere in this system, so holding the link is what
-// proves it was sent to you.
-$r->get('/brief/{token}',  [PublicJobRequestController::class, 'show']);
-$r->post('/brief/{token}', [PublicJobRequestController::class, 'submit'], ['csrf']);
-
-// Short form for SMS.
-$r->get('/b/{token}', [PublicJobRequestController::class, 'show']);
-
-// ---------------------------------------------------------------------
 // ---------------------------------------------------------------------
 // Catalogue pictures
 // ---------------------------------------------------------------------
 // /files is behind the staff guard, which is right for receipts and
-// artwork and wrong for the photographs of what we sell: it meant a
-// client browsing the catalogue and a partner browsing what they resell
-// both saw nothing at all, while the pictures sat in the database.
+// wrong for the photographs of what we sell: it meant a client browsing
+// the catalogue saw nothing at all, while the pictures sat in the
+// database.
 //
 // This route cannot name a file. It takes an image row's own id, looks it
-// up in one of the two catalogue image tables, and refuses unless the
-// thing it belongs to is still active. There is no path from here to the
-// rest of storage.
+// up in one of the catalogue image tables, and refuses unless the thing
+// it belongs to is still active. There is no path from here to the rest
+// of storage.
 //
-// Signed in as any of the three, because the picture should be no more
-// public than the page that shows it.
-// The portals ask with a session. The public website has none to offer,
-// so it asks the other one — same lookup, same refusals, same confinement
-// to storage/uploads. What makes these safe is that neither can name a
-// file, not the session one of them requires.
+// Signed in as staff or as a client, because the picture should be no
+// more public than the page that shows it.
 $r->get('/catalogue/image/{kind}/{id}', [CatalogueImageController::class, 'catalogue']);
-$r->get('/catalogue/photo/{kind}/{id}', [CatalogueImageController::class, 'photo']);
 
 // The client portal
 // ---------------------------------------------------------------------
@@ -266,176 +170,6 @@ $r->get('/portal/request-access',  [PortalAuthController::class, 'showRequestAcc
 $r->post('/portal/request-access', [PortalAuthController::class, 'requestAccess'], ['csrf']);
 
 $r->get('/portal',                 [PortalController::class, 'home'], ['client_auth']);
-
-// ---------------------------------------------------------------------
-// The partner portal
-// ---------------------------------------------------------------------
-// A third application with a third guard. 'partner_auth' is neither
-// 'auth' nor 'client_auth': no session satisfies more than one of them,
-// which is the whole point of there being three.
-$r->get('/partners/login',   [PartnerAuthController::class, 'showLogin']);
-$r->post('/partners/login',  [PartnerAuthController::class, 'login'],  ['csrf']);
-$r->post('/partners/logout', [PartnerAuthController::class, 'logout'], ['csrf']);
-
-$r->get('/partners/apply',   [PartnerAuthController::class, 'showApply']);
-$r->post('/partners/apply',  [PartnerAuthController::class, 'apply'],  ['csrf']);
-
-$r->get('/partners/start',   [PartnerAuthController::class, 'showStart']);
-$r->post('/partners/start',  [PartnerAuthController::class, 'requestCode'], ['csrf']);
-$r->get('/partners/verify',  [PartnerAuthController::class, 'showVerify']);
-$r->post('/partners/verify', [PartnerAuthController::class, 'verify'], ['csrf']);
-
-// Partners, from our side of the desk. Staff routes, staff guard: this is
-// the back office for the portal above, not part of it.
-$r->group(['auth'], function ($r) {
-    $r->get('/partners-admin',              [PartnerAdminController::class, 'index'],  ['permission:partners.view']);
-
-    // Before the {id} route, or "new" and "runs" are read as partner ids.
-    $r->get('/partners-admin/new',          [PartnerAdminController::class, 'create'],  ['permission:partners.create']);
-    $r->post('/partners-admin/new',         [PartnerAdminController::class, 'store'],   ['csrf', 'permission:partners.create']);
-    $r->get('/partners-admin/runs',         [PartnerAdminController::class, 'run'],     ['permission:partners.view']);
-
-    // The rate a payout abroad is converted at. Reading it is a view
-    // right because sales get asked what a partner will receive; setting
-    // it changes what leaves the account, so it is finance's.
-    $r->get('/partners-admin/fx',           [PartnerAdminController::class, 'fx'],      ['permission:partners.view']);
-    $r->post('/partners-admin/fx',          [PartnerAdminController::class, 'saveFx'],  ['csrf', 'permission:partners.pay']);
-
-    // Tiers, their thresholds and the benefits published on the website.
-    $r->get('/partners-admin/tiers',        [PartnerAdminController::class, 'tiers'],     ['permission:partners.view']);
-    $r->post('/partners-admin/tiers',       [PartnerAdminController::class, 'saveTiers'], ['csrf', 'permission:partners.manage']);
-
-    // What the programme is, as opposed to what each tier offers: the
-    // standard rate, the currencies we pay in, and the withholding
-    // switch. A separate action because that last one changes what every
-    // partner is paid, and should not ride along with a copy edit.
-    $r->post('/partners-admin/programme',   [PartnerAdminController::class, 'saveProgramme'], ['csrf', 'permission:partners.manage']);
-
-    $r->get('/partners-admin/{id}',         [PartnerAdminController::class, 'show'],    ['permission:partners.view']);
-
-    // What this partner earns on each thing. Reading is a view right;
-    // moving a rate commits us to paying differently, so that is not.
-    $r->get('/partners-admin/{id}/rates',   [PartnerAdminController::class, 'rates'],     ['permission:partners.view']);
-    $r->post('/partners-admin/{id}/rates',  [PartnerAdminController::class, 'saveRates'], ['csrf', 'permission:partners.manage']);
-    $r->post('/partners-admin/{id}',        [PartnerAdminController::class, 'update'],  ['csrf', 'permission:partners.manage']);
-    $r->post('/partners-admin/{id}/decide', [PartnerAdminController::class, 'decide'],  ['csrf', 'permission:partners.manage']);
-    $r->post('/partners-admin/{id}/assign', [PartnerAdminController::class, 'assign'],  ['csrf', 'permission:partners.assign']);
-    $r->post('/partners-admin/{id}/payout', [PartnerAdminController::class, 'payout'],  ['csrf', 'permission:partners.pay']);
-
-    // Where their money goes. Not 'partners.manage' like the rest of the
-    // profile: redirecting a payment is finance's call, not a manager's.
-    $r->post('/partners-admin/{id}/pay-details', [PartnerAdminController::class, 'payDetails'], ['csrf', 'permission:partners.pay']);
-
-    // Paying it out. Reading a run is a view right so sales can answer
-    // "have they been paid yet"; everything that moves money is not.
-    $r->get('/payouts',                     [PayoutController::class, 'index'],      ['permission:partners.view']);
-    $r->post('/payouts',                    [PayoutController::class, 'build'],      ['csrf', 'permission:partners.pay']);
-
-    // Before {id}, or "line" is read as a run id.
-    $r->post('/payouts/line/{id}/settle',   [PayoutController::class, 'settleLine'],  ['csrf', 'permission:partners.pay']);
-    $r->post('/payouts/line/{id}/fail',     [PayoutController::class, 'failLine'],    ['csrf', 'permission:partners.pay']);
-    $r->post('/payouts/line/{id}/hold',     [PayoutController::class, 'holdLine'],    ['csrf', 'permission:partners.pay']);
-    $r->post('/payouts/line/{id}/admit',    [PayoutController::class, 'admitLine'],   ['csrf', 'permission:partners.pay']);
-
-    $r->get('/payouts/{id}',                [PayoutController::class, 'show'],        ['permission:partners.view']);
-    $r->post('/payouts/{id}/approve',       [PayoutController::class, 'approve'],     ['csrf', 'permission:partners.pay']);
-    $r->get('/payouts/{id}/export/{kind}',  [PayoutController::class, 'export'],      ['permission:partners.pay']);
-    $r->post('/payouts/{id}/sent',          [PayoutController::class, 'sent'],        ['csrf', 'permission:partners.pay']);
-    $r->post('/payouts/{id}/settle',        [PayoutController::class, 'settleAll'],   ['csrf', 'permission:partners.pay']);
-});
-
-$r->group(['partner_auth'], function ($r) {
-    $r->get('/partners',             [PartnerController::class, 'home']);
-    $r->get('/partners/earnings',    [PartnerController::class, 'commissions']);
-    $r->get('/partners/customers',   [PartnerController::class, 'customers']);
-
-    // Registering a customer is the one thing a partner writes into the
-    // trading side. Before the {id} route, or "new" is read as a customer.
-    $r->get('/partners/clients/new',  [PartnerController::class, 'showRegisterClient']);
-    $r->post('/partners/clients/new', [PartnerController::class, 'registerClient'], ['csrf']);
-
-    // Read-only. There is deliberately no route here that raises a
-    // quotation, an invoice or a payment — that is ours to do.
-    $r->get('/partners/customers/{id}', [PartnerController::class, 'client']);
-    $r->get('/partners/services',    [PartnerController::class, 'services']);
-    $r->get('/partners/upcoming',    [PartnerController::class, 'upcoming']);
-    $r->get('/partners/refer',       [PartnerController::class, 'showRefer']);
-    $r->post('/partners/refer',      [PartnerController::class, 'refer'], ['csrf']);
-
-    // Their own details. The commission run refuses to pay a partner with
-    // no KRA PIN, and this is the only place the person who knows it can
-    // put it in.
-    $r->get('/partners/account',          [PartnerController::class, 'account']);
-    $r->post('/partners/account',         [PartnerController::class, 'updateAccount'], ['csrf']);
-    $r->post('/partners/account/password',[PartnerController::class, 'changePassword'], ['csrf']);
-
-    // A month set out so they can invoice us against it, which is what the
-    // terms they agreed to actually say happens.
-    // -- Bulk SMS: their own sending, and their reselling
-    //
-    // The sending half is the same code and the same pages the client
-    // portal uses — a partner texting their customers is doing what a
-    // client does. The reselling half is theirs alone.
-    $r->get('/partners/sms',                 [PartnerSmsController::class, 'home']);
-    $r->get('/partners/sms/campaigns',       [PartnerSmsController::class, 'campaigns']);
-    $r->get('/partners/sms/campaigns/new',   [PartnerSmsController::class, 'newCampaign']);
-    $r->get('/partners/sms/campaigns/{id}',  [PartnerSmsController::class, 'campaign']);
-    $r->get('/partners/sms/contacts',        [PartnerSmsController::class, 'contacts']);
-    $r->get('/partners/sms/senders',         [PartnerSmsController::class, 'senders']);
-    $r->get('/partners/sms/buy',             [PartnerSmsController::class, 'buy']);
-    $r->get('/partners/sms/buy/{id}/status', [PartnerSmsController::class, 'purchaseStatus']);
-    $r->get('/partners/sms/reports',         [PartnerSmsController::class, 'reports']);
-    $r->get('/partners/sms/api',             [PartnerSmsController::class, 'api']);
-    $r->get('/partners/sms/clients',         [PartnerSmsController::class, 'clients']);
-    $r->get('/partners/sms/sales',           [PartnerSmsController::class, 'sales']);
-    $r->get('/partners/sms/pricing',         [PartnerSmsController::class, 'pricing']);
-    $r->get('/partners/sms/contacts/import',     [PartnerSmsController::class, 'importPage']);
-    $r->get('/partners/sms/contacts/export',     [PartnerSmsController::class, 'exportContacts']);
-    $r->get('/partners/sms/contacts/template',   [PartnerSmsController::class, 'contactTemplate']);
-    $r->get('/partners/sms/groups',              [PartnerSmsController::class, 'groupsPage']);
-    $r->get('/partners/sms/templates',           [PartnerSmsController::class, 'templates']);
-    $r->get('/partners/sms/scheduled',           [PartnerSmsController::class, 'scheduled']);
-    $r->get('/partners/sms/send-file',           [PartnerSmsController::class, 'fileSend']);
-    $r->get('/partners/sms/settings',            [PartnerSmsController::class, 'settings']);
-    $r->get('/partners/sms/clients/{id}',    [PartnerSmsController::class, 'clientDetail']);
-    $r->get('/partners/sms/branding',        [PartnerSmsController::class, 'branding']);
-
-    $r->group(['csrf'], function ($r) {
-        $r->post('/partners/sms/send',                  [PartnerSmsController::class, 'send']);
-        $r->post('/partners/sms/campaigns',             [PartnerSmsController::class, 'createCampaign']);
-        $r->post('/partners/sms/campaigns/{id}/cancel', [PartnerSmsController::class, 'cancelCampaign']);
-        $r->post('/partners/sms/contacts',              [PartnerSmsController::class, 'saveContact']);
-        $r->post('/partners/sms/contacts/import',       [PartnerSmsController::class, 'importContacts']);
-        $r->post('/partners/sms/contacts/{id}/delete',  [PartnerSmsController::class, 'deleteContact']);
-        $r->post('/partners/sms/groups',                [PartnerSmsController::class, 'saveGroup']);
-        $r->post('/partners/sms/groups/{id}/delete',    [PartnerSmsController::class, 'deleteGroup']);
-        $r->post('/partners/sms/templates',             [PartnerSmsController::class, 'saveTemplate']);
-        $r->post('/partners/sms/templates/{id}/delete', [PartnerSmsController::class, 'deleteTemplate']);
-        $r->post('/partners/sms/senders',               [PartnerSmsController::class, 'requestSender']);
-        $r->post('/partners/sms/buy',                   [PartnerSmsController::class, 'startPurchase']);
-        $r->post('/partners/sms/api/key',               [PartnerSmsController::class, 'issueKey']);
-        $r->post('/partners/sms/api/key/revoke',        [PartnerSmsController::class, 'revokeKey']);
-        $r->post('/partners/sms/contacts/move',         [PartnerSmsController::class, 'moveContacts']);
-        $r->post('/partners/sms/groups/{id}/empty',     [PartnerSmsController::class, 'emptyGroup']);
-        $r->post('/partners/sms/campaigns/{id}/reschedule', [PartnerSmsController::class, 'reschedule']);
-        $r->post('/partners/sms/settings',              [PartnerSmsController::class, 'saveSettings']);
-        $r->post('/partners/sms/branding',              [PartnerSmsController::class, 'saveBranding']);
-
-        // Reselling.
-        $r->post('/partners/sms/clients',                   [PartnerSmsController::class, 'openClient']);
-        $r->post('/partners/sms/clients/{id}/units',        [PartnerSmsController::class, 'giveUnits']);
-        $r->post('/partners/sms/clients/{id}/price',        [PartnerSmsController::class, 'clientPrice']);
-        $r->post('/partners/sms/clients/{id}/status',       [PartnerSmsController::class, 'clientStatus']);
-        $r->post('/partners/sms/sales/{id}/approve',        [PartnerSmsController::class, 'approveSale']);
-        $r->post('/partners/sms/sales/{id}/decline',        [PartnerSmsController::class, 'declineSale']);
-        $r->post('/partners/sms/pricing',                   [PartnerSmsController::class, 'saveResale']);
-        $r->post('/partners/sms/pricing/plans',             [PartnerSmsController::class, 'savePlan']);
-        $r->post('/partners/sms/pricing/plans/{id}',        [PartnerSmsController::class, 'savePlan']);
-        $r->post('/partners/sms/pricing/plans/{id}/toggle', [PartnerSmsController::class, 'togglePlan']);
-        $r->post('/partners/sms/pricing/plans/{id}/delete', [PartnerSmsController::class, 'deletePlan']);
-    });
-    $r->get('/partners/statement/{period}', [PartnerController::class, 'statement']);
-});
 
 $r->group(['client_auth'], function ($r) {
     // The doc type is bound by the route, so it can never come from
@@ -465,13 +199,6 @@ $r->group(['client_auth'], function ($r) {
     $r->get('/portal/uploads',  [PortalController::class, 'uploads']);
     $r->post('/portal/uploads', [PortalController::class, 'upload'], ['csrf']);
 
-    // -- Job tracking
-    $r->get('/portal/jobs',      [PortalController::class, 'jobs']);
-    $r->get('/portal/jobs/{id}', [PortalController::class, 'job']);
-
-    // -- Job detail briefs (sent by staff, filled in by the client via /brief/{token})
-    $r->get('/portal/briefs', [PortalController::class, 'jobRequests']);
-
     // -- Receipts
     $r->get('/portal/receipts',      [PortalController::class, 'receipts']);
     $r->get('/portal/receipts/{id}', [PortalController::class, 'receipt']);
@@ -483,10 +210,6 @@ $r->group(['client_auth'], function ($r) {
     // -- Quotation acceptance
     $r->post('/portal/quotations/{id}/accept', [PortalController::class, 'acceptQuotation'], ['csrf']);
     $r->post('/portal/quotations/{id}/reject', [PortalController::class, 'rejectQuotation'], ['csrf']);
-
-    // -- Proof approval + file serving
-    $r->post('/portal/jobs/{id}/proof',    [PortalController::class, 'approveProof'], ['csrf']);
-    $r->get('/portal/proof-file/{id}',     [PortalController::class, 'proofFile']);
 
     // -- Support messaging
     $r->get('/portal/support',  [PortalController::class, 'support']);
@@ -502,50 +225,6 @@ $r->group(['client_auth'], function ($r) {
     $r->get('/portal-support/{id}',   [PortalSupportController::class, 'thread']);
     $r->post('/portal-support/{id}',  [PortalSupportController::class, 'reply'], ['csrf']);
 
-    // -- Bulk SMS, the customer's own side of the platform
-    //
-    // No account id appears in any of these addresses: the account is
-    // resolved from the session, so a customer can only ever see and
-    // spend their own.
-    $r->get('/portal/sms',                    [PortalSmsController::class, 'home']);
-    $r->get('/portal/sms/campaigns',          [PortalSmsController::class, 'campaigns']);
-    $r->get('/portal/sms/campaigns/new',      [PortalSmsController::class, 'newCampaign']);
-    $r->get('/portal/sms/campaigns/{id}',     [PortalSmsController::class, 'campaign']);
-    $r->get('/portal/sms/contacts',           [PortalSmsController::class, 'contacts']);
-    $r->get('/portal/sms/senders',            [PortalSmsController::class, 'senders']);
-    $r->get('/portal/sms/buy',                [PortalSmsController::class, 'buy']);
-    $r->get('/portal/sms/buy/{id}/status',    [PortalSmsController::class, 'purchaseStatus']);
-    $r->get('/portal/sms/reports',            [PortalSmsController::class, 'reports']);
-    $r->get('/portal/sms/api',                [PortalSmsController::class, 'api']);
-    $r->get('/portal/sms/contacts/import',       [PortalSmsController::class, 'importPage']);
-    $r->get('/portal/sms/contacts/export',       [PortalSmsController::class, 'exportContacts']);
-    $r->get('/portal/sms/contacts/template',     [PortalSmsController::class, 'contactTemplate']);
-    $r->get('/portal/sms/groups',                [PortalSmsController::class, 'groupsPage']);
-    $r->get('/portal/sms/templates',             [PortalSmsController::class, 'templates']);
-    $r->get('/portal/sms/scheduled',             [PortalSmsController::class, 'scheduled']);
-    $r->get('/portal/sms/send-file',             [PortalSmsController::class, 'fileSend']);
-    $r->get('/portal/sms/settings',              [PortalSmsController::class, 'settings']);
-
-    $r->group(['csrf'], function ($r) {
-        $r->post('/portal/sms/send',                 [PortalSmsController::class, 'send']);
-        $r->post('/portal/sms/campaigns',            [PortalSmsController::class, 'createCampaign']);
-        $r->post('/portal/sms/campaigns/{id}/cancel',[PortalSmsController::class, 'cancelCampaign']);
-        $r->post('/portal/sms/contacts',             [PortalSmsController::class, 'saveContact']);
-        $r->post('/portal/sms/contacts/import',      [PortalSmsController::class, 'importContacts']);
-        $r->post('/portal/sms/contacts/{id}/delete', [PortalSmsController::class, 'deleteContact']);
-        $r->post('/portal/sms/groups',               [PortalSmsController::class, 'saveGroup']);
-        $r->post('/portal/sms/groups/{id}/delete',   [PortalSmsController::class, 'deleteGroup']);
-        $r->post('/portal/sms/templates',            [PortalSmsController::class, 'saveTemplate']);
-        $r->post('/portal/sms/templates/{id}/delete',[PortalSmsController::class, 'deleteTemplate']);
-        $r->post('/portal/sms/senders',              [PortalSmsController::class, 'requestSender']);
-        $r->post('/portal/sms/buy',                  [PortalSmsController::class, 'startPurchase']);
-        $r->post('/portal/sms/api/key',              [PortalSmsController::class, 'issueKey']);
-        $r->post('/portal/sms/api/key/revoke',       [PortalSmsController::class, 'revokeKey']);
-        $r->post('/portal/sms/contacts/move',           [PortalSmsController::class, 'moveContacts']);
-        $r->post('/portal/sms/groups/{id}/empty',       [PortalSmsController::class, 'emptyGroup']);
-        $r->post('/portal/sms/campaigns/{id}/reschedule', [PortalSmsController::class, 'reschedule']);
-        $r->post('/portal/sms/settings',                [PortalSmsController::class, 'saveSettings']);
-    });
     $r->post('/portal/invoices/{id}/pay', [PortalController::class, 'pay'], ['csrf']);
     $r->get('/portal/invoices/{id}/pay/status', [PortalController::class, 'payStatus']);
 });
@@ -553,13 +232,6 @@ $r->group(['client_auth'], function ($r) {
 // A client's own statement of account, on the same token model.
 $r->get('/statement/{token}', [PublicStatementController::class, 'show']);
 $r->get('/s/{token}',         [PublicStatementController::class, 'show']);
-
-// Client-facing artwork review. On /review rather than /artwork so it cannot
-// swallow the staff module's /artwork/{id}. No login: the token is the credential.
-$r->get('/review/{token}',         [PublicArtworkController::class, 'show']);
-$r->get('/review/{token}/file',    [PublicArtworkController::class, 'file']);
-$r->post('/review/{token}/decide', [PublicArtworkController::class, 'decide'], ['csrf']);
-$r->get('/a/{token}',              [PublicArtworkController::class, 'show']);
 
 // The company logo, served without a login.
 //
@@ -808,10 +480,6 @@ $r->group(['auth'], function ($r) {
         $r->post('/services/{id}',        [ServiceController::class, 'update']);
         $r->post('/services/{id}/delete', [ServiceController::class, 'destroy'], ['permission:records.delete']);
 
-        // Past work shown as an example of a service.
-        $r->post('/services/{id}/examples',              [ServiceController::class, 'linkJob']);
-        $r->post('/services/{id}/examples/{job}/remove', [ServiceController::class, 'unlinkJob']);
-
         $r->post('/services/{id}/images/{imageId}/delete',  [ServiceController::class, 'deleteImage'], ['permission:records.delete']);
         $r->post('/services/{id}/images/{imageId}/primary', [ServiceController::class, 'setPrimaryImage']);
     });
@@ -911,78 +579,11 @@ $r->group(['auth'], function ($r) {
     $r->post('/quotations/{id}/agreement', [DocumentController::class, 'generateAgreement'],
              ['permission:documents.manage', 'csrf']);
 
-    // -- Artwork: a design request through to approved artwork
-    //
-    // Registered before the {id} routes so /artwork/create is not read as
-    // a request for the artwork numbered "create".
-    $r->group(['permission:artwork.view'], function ($r) {
-        $r->get('/artwork',           [ArtworkController::class, 'index']);
-        $r->get('/artwork/create',    [ArtworkController::class, 'create']);
-        $r->get('/artwork/{id}',      [ArtworkController::class, 'show']);
-        $r->get('/artwork/{id}/edit', [ArtworkController::class, 'edit']);
-    });
-
-    $r->group(['permission:artwork.manage', 'csrf'], function ($r) {
-        $r->post('/artwork',                 [ArtworkController::class, 'store']);
-        $r->post('/artwork/{id}',            [ArtworkController::class, 'update']);
-        $r->post('/artwork/{id}/upload',     [ArtworkController::class, 'upload']);
-        $r->post('/artwork/{id}/decide',     [ArtworkController::class, 'decide']);
-        $r->post('/artwork/{id}/production', [ArtworkController::class, 'pushToProduction']);
-    });
-
-    $r->post('/artwork/{id}/assign', [ArtworkController::class, 'assign'],
-             ['permission:artwork.assign', 'csrf']);
-    $r->post('/artwork/{id}/send',   [ArtworkController::class, 'sendProof'],
-             ['permission:artwork.design', 'csrf']);
-    $r->post('/artwork/{id}/delete', [ArtworkController::class, 'destroy'],
-             ['permission:records.delete', 'permission:artwork.delete', 'csrf']);
-
     // -- The bell: what the system needs to tell whoever is signed in.
     // Any signed-in user has alerts, so this needs no permission of its own.
     $r->get('/alerts',           [StaffNotificationController::class, 'index']);
     $r->get('/alerts/{id}/open', [StaffNotificationController::class, 'open']);
     $r->post('/alerts/read-all', [StaffNotificationController::class, 'readAll'], ['csrf']);
-
-    // -- Production job cards
-    $r->group(['permission:jobs.view'], function ($r) {
-        $r->get('/jobs',           [JobController::class, 'index']);
-        $r->get('/jobs/create',    [JobController::class, 'create']);
-        $r->get('/jobs/{id}',      [JobController::class, 'show']);
-        $r->get('/jobs/{id}/edit', [JobController::class, 'edit']);
-        $r->get('/jobs/{id}/print',[JobController::class, 'printCard']);
-    });
-
-    $r->group(['permission:jobs.manage', 'csrf'], function ($r) {
-        $r->post('/jobs',                            [JobController::class, 'store']);
-        $r->post('/jobs/{id}',                       [JobController::class, 'update']);
-        $r->post('/jobs/{id}/stage',                 [JobController::class, 'moveStage']);
-        $r->post('/jobs/{id}/note',                  [JobController::class, 'addNote']);
-        $r->post('/jobs/{id}/items/{itemId}/toggle', [JobController::class, 'toggleItem']);
-
-        $r->post('/jobs/{id}/files',           [JobFileController::class, 'upload']);
-        $r->post('/jobs/files/{fileId}/decide',[JobFileController::class, 'decide']);
-        $r->post('/jobs/files/{fileId}/delete',[JobFileController::class, 'destroy'], ['permission:records.delete']);
-    });
-
-    $r->post('/jobs/{id}/assign', [JobController::class, 'assign'],  ['permission:jobs.assign', 'csrf']);
-    $r->post('/jobs/{id}/delete', [JobController::class, 'destroy'], ['permission:records.delete', 'permission:jobs.delete', 'csrf']);
-
-    // Raise a job card straight from an invoice or quotation
-    $r->post('/documents/{id}/job', [JobController::class, 'createFromDocument'],
-             ['permission:jobs.manage', 'csrf']);
-
-    // -- Delivery notes
-    $r->group(['permission:delivery.view'], function ($r) {
-        $r->get('/delivery-notes',             [DeliveryNoteController::class, 'index']);
-        $r->get('/delivery-notes/{id}',        [DeliveryNoteController::class, 'show']);
-        $r->get('/delivery-notes/{id}/print',  [DeliveryNoteController::class, 'print']);
-    });
-
-    $r->group(['permission:delivery.manage', 'csrf'], function ($r) {
-        $r->post('/jobs/{id}/delivery-note',      [DeliveryNoteController::class, 'createFromJob']);
-        $r->post('/delivery-notes/{id}',          [DeliveryNoteController::class, 'update']);
-        $r->post('/delivery-notes/{id}/delete',   [DeliveryNoteController::class, 'destroy'], ['permission:records.delete']);
-    });
 
     // -- Leads
     $r->group(['permission:leads.view'], function ($r) {
@@ -1094,10 +695,8 @@ $r->group(['auth'], function ($r) {
 
     $r->post('/documents/{id}/send', [NotificationController::class, 'sendDocument'],
              ['permission:documents.manage', 'csrf']);
-    $r->post('/jobs/{id}/notify-ready', [NotificationController::class, 'sendJobReady'],
-             ['permission:jobs.manage', 'csrf']);
 
-    // -- Bulk SMS campaigns
+    // -- SMS campaigns to our own clients
     //
     // Separate from the message log: a campaign spends real credit across
     // the whole client list, so it sits behind its own permission.
@@ -1109,51 +708,6 @@ $r->group(['auth'], function ($r) {
              ['permission:sms.campaign', 'csrf']);
     $r->post('/sms-campaigns',         [SmsCampaignController::class, 'send'],
              ['permission:sms.campaign', 'csrf']);
-
-    // -- The SMS platform
-    //
-    // Customers and partners sending their own texts, as the office sees
-    // it. Each action checks its own permission (bulksms.view, .manage,
-    // .approve, .settings); the router only needs to know which are reads.
-    $r->get('/bulk-sms',                        [BulkSmsAdminController::class, 'index'],       ['permission:bulksms.view']);
-    $r->get('/bulk-sms/accounts',               [BulkSmsAdminController::class, 'accounts'],    ['permission:bulksms.view']);
-    $r->get('/bulk-sms/accounts/{id}',          [BulkSmsAdminController::class, 'show'],        ['permission:bulksms.view']);
-    $r->get('/bulk-sms/purchases',              [BulkSmsAdminController::class, 'purchases'],   ['permission:bulksms.view']);
-    $r->get('/bulk-sms/plans',                  [BulkSmsAdminController::class, 'plans'],       ['permission:bulksms.view']);
-    $r->get('/bulk-sms/settings',               [BulkSmsAdminController::class, 'settings'],    ['permission:bulksms.settings']);
-    $r->get('/bulk-sms/campaigns',              [BulkSmsTrafficController::class, 'campaigns'], ['permission:bulksms.view']);
-    $r->get('/bulk-sms/campaigns/{id}',         [BulkSmsTrafficController::class, 'campaign'],  ['permission:bulksms.view']);
-    $r->get('/bulk-sms/messages',               [BulkSmsTrafficController::class, 'messages'],  ['permission:bulksms.view']);
-    $r->get('/bulk-sms/sender-ids',             [BulkSmsTrafficController::class, 'senders'],   ['permission:bulksms.view']);
-    $r->get('/bulk-sms/sender-ids/{id}/{which}', [BulkSmsTrafficController::class, 'senderFile'], ['permission:bulksms.view']);
-
-    $r->group(['permission:bulksms.view', 'csrf'], function ($r) {
-        $r->post('/bulk-sms/sync',                     [BulkSmsAdminController::class, 'sync']);
-        $r->post('/bulk-sms/accounts',                 [BulkSmsAdminController::class, 'open']);
-        $r->post('/bulk-sms/accounts/{id}/units',      [BulkSmsAdminController::class, 'units']);
-        $r->post('/bulk-sms/accounts/{id}/pricing',    [BulkSmsAdminController::class, 'pricing']);
-        $r->post('/bulk-sms/accounts/{id}/status',     [BulkSmsAdminController::class, 'status']);
-        $r->post('/bulk-sms/accounts/{id}/supplier',   [BulkSmsAdminController::class, 'supplier']);
-        $r->post('/bulk-sms/accounts/{id}/api-key',    [BulkSmsAdminController::class, 'apiKey']);
-        $r->post('/bulk-sms/accounts/{id}/api-key/revoke', [BulkSmsAdminController::class, 'revokeKey']);
-        $r->post('/bulk-sms/purchases',                [BulkSmsAdminController::class, 'recordPurchase']);
-        $r->post('/bulk-sms/purchases/{id}/complete',  [BulkSmsAdminController::class, 'completePurchase']);
-        $r->post('/bulk-sms/purchases/{id}/fail',      [BulkSmsAdminController::class, 'failPurchase']);
-        $r->post('/bulk-sms/plans',                    [BulkSmsAdminController::class, 'savePlan']);
-        $r->post('/bulk-sms/plans/{id}',               [BulkSmsAdminController::class, 'savePlan']);
-        $r->post('/bulk-sms/plans/{id}/toggle',        [BulkSmsAdminController::class, 'togglePlan']);
-        $r->post('/bulk-sms/plans/{id}/delete',        [BulkSmsAdminController::class, 'deletePlan']);
-        $r->post('/bulk-sms/settings',                 [BulkSmsAdminController::class, 'saveSettings']);
-        $r->post('/bulk-sms/settings/check',           [BulkSmsAdminController::class, 'check']);
-        $r->post('/bulk-sms/campaigns/{id}/cancel',    [BulkSmsTrafficController::class, 'cancel']);
-        $r->post('/bulk-sms/campaigns/{id}/retry',     [BulkSmsTrafficController::class, 'retry']);
-        $r->post('/bulk-sms/sender-ids',               [BulkSmsTrafficController::class, 'addSender']);
-        $r->post('/bulk-sms/sender-ids/whitelist',    [BulkSmsTrafficController::class, 'whitelistSenders']);
-        $r->post('/bulk-sms/sender-ids/{id}/assign',   [BulkSmsTrafficController::class, 'assignSender']);
-        $r->post('/bulk-sms/sender-ids/{id}/unassign', [BulkSmsTrafficController::class, 'unassignSender']);
-        $r->post('/bulk-sms/sender-ids/{id}/decide',   [BulkSmsTrafficController::class, 'decideSender']);
-        $r->post('/bulk-sms/sender-ids/{id}/delete',   [BulkSmsTrafficController::class, 'deleteSender']);
-    });
 
     $r->group(['permission:settings.manage', 'csrf'], function ($r) {
         $r->post('/notifications/run',           [NotificationController::class, 'runQueue']);
@@ -1176,20 +730,6 @@ $r->group(['auth'], function ($r) {
     // nothing, and a POST would need a form per row.
     $r->get('/settings/backups',                  [BackupController::class, 'index'],    ['permission:settings.manage']);
     $r->get('/settings/backups/{name}/download',  [BackupController::class, 'download'], ['permission:settings.manage']);
-
-    // -- Job detail requests
-    $r->get('/requests',      [JobRequestController::class, 'index'], ['permission:requests.view']);
-    $r->get('/requests/{id}', [JobRequestController::class, 'show'],  ['permission:requests.view']);
-    $r->get('/requests/{id}/files/{fileId}', [JobRequestController::class, 'download'], ['permission:requests.view']);
-
-    $r->group(['permission:requests.manage', 'csrf'], function ($r) {
-        $r->post('/requests',             [JobRequestController::class, 'store']);
-        $r->post('/requests/{id}/send',   [JobRequestController::class, 'send']);
-        $r->post('/requests/{id}/status', [JobRequestController::class, 'status']);
-        $r->post('/requests/{id}/fill',   [JobRequestController::class, 'saveFill']);
-    });
-
-    $r->get('/requests/{id}/fill', [JobRequestController::class, 'fill'], ['permission:requests.manage']);
 
     // -- Company letters
     $r->get('/letters',            [LetterController::class, 'index'],  ['permission:letters.view']);
@@ -1220,37 +760,6 @@ $r->group(['auth'], function ($r) {
     $r->get('/reports/ageing/export', [ReportController::class, 'ageingExport'],    ['permission:reports.view']);
     $r->get('/reports/statement',     [ReportController::class, 'exportStatement'], ['permission:reports.view']);
 
-    // -- Live chat with website visitors
-    //
-    // The permission opens the desk; which departments somebody belongs
-    // to decides what is on it. Departments are managed separately, by
-    // whoever runs the place rather than whoever works the queue.
-    $r->group(['permission:livechat.manage'], function ($r) {
-        $r->get ('/livechat/departments',                  [LiveChatAdminController::class, 'index']);
-        $r->post('/livechat/departments',                  [LiveChatAdminController::class, 'save'],     ['csrf']);
-        $r->post('/livechat/departments/{id}/staff',       [LiveChatAdminController::class, 'setStaff'], ['csrf']);
-        $r->post('/livechat/departments/{id}/delete',      [LiveChatAdminController::class, 'delete'],   ['csrf']);
-        $r->post('/livechat/settings',                     [LiveChatAdminController::class, 'saveSettings'], ['csrf']);
-        $r->get ('/livechat/canned',                       [LiveChatAdminController::class, 'canned']);
-        $r->post('/livechat/canned',                       [LiveChatAdminController::class, 'saveCanned'],   ['csrf']);
-        $r->post('/livechat/canned/{id}/delete',           [LiveChatAdminController::class, 'deleteCanned'], ['csrf']);
-    });
-
-    $r->group(['permission:livechat.use'], function ($r) {
-        $r->get ('/livechat',                   [LiveChatController::class, 'index']);
-        $r->get ('/livechat/poll',              [LiveChatController::class, 'poll']);
-        $r->get ('/livechat/waiting',           [LiveChatController::class, 'waitingCount']);
-        $r->get ('/livechat/{id}',              [LiveChatController::class, 'show']);
-
-        $r->post('/livechat/{id}/reply',        [LiveChatController::class, 'reply'],     ['csrf']);
-        $r->post('/livechat/{id}/claim',        [LiveChatController::class, 'claim'],     ['csrf']);
-        $r->post('/livechat/{id}/release',      [LiveChatController::class, 'release'],   ['csrf']);
-        $r->post('/livechat/{id}/hand',         [LiveChatController::class, 'handTo'],    ['csrf']);
-        $r->post('/livechat/{id}/transfer',     [LiveChatController::class, 'transfer'],  ['csrf']);
-        $r->post('/livechat/{id}/close',        [LiveChatController::class, 'close'],     ['csrf']);
-        $r->post('/livechat/{id}/reopen',       [LiveChatController::class, 'reopen'],    ['csrf']);
-    });
-
     // -- Each member of staff's own mailbox
     //
     // No route here takes a user id: every one works on the signed-in
@@ -1267,48 +776,6 @@ $r->group(['auth'], function ($r) {
         $r->post('/mail/disconnect', [MailController::class, 'disconnect'], ['csrf']);
         $r->post('/mail/send',       [MailController::class, 'send'],       ['csrf']);
         $r->post('/mail/action',     [MailController::class, 'action'],     ['csrf']);
-    });
-
-    // -- Client testimonials shown on the website
-    $r->group(['permission:testimonials.manage'], function ($r) {
-        $r->get ('/testimonials',             [TestimonialController::class, 'index']);
-        $r->post('/testimonials',             [TestimonialController::class, 'save'],   ['csrf']);
-        $r->post('/testimonials/{id}/toggle', [TestimonialController::class, 'toggle'], ['csrf']);
-        $r->post('/testimonials/{id}/delete', [TestimonialController::class, 'delete'], ['csrf']);
-    });
-
-    // -- People asking to see a system we sell
-    //
-    // Reading them is sales work; handing one a working login to a
-    // running system is an administrator's, and the controller asks
-    // again for that rather than leaning on the group.
-    $r->group(['permission:demos.view'], function ($r) {
-        $r->get ('/demos',      [DemoRequestController::class, 'index']);
-        $r->get ('/demos/{id}', [DemoRequestController::class, 'show']);
-
-        $r->post('/demos/{id}/accept',  [DemoRequestController::class, 'accept'],  ['csrf']);
-        $r->post('/demos/{id}/resend',  [DemoRequestController::class, 'resend'],  ['csrf']);
-        $r->post('/demos/{id}/decline', [DemoRequestController::class, 'decline'], ['csrf']);
-    });
-
-    // -- The portfolio the website shows
-    //
-    // One screen, three lists, and the type is carried by the route
-    // rather than by the form — so nothing a request says can decide
-    // which table is written to.
-    $r->group(['permission:portfolio.manage'], function ($r) {
-        $r->get ('/portfolio',          [PortfolioController::class, 'index']);
-        $r->post('/portfolio/projects', [PortfolioController::class, 'saveProject'], ['csrf']);
-        $r->post('/portfolio/work',     [PortfolioController::class, 'saveWork'],    ['csrf']);
-        $r->post('/portfolio/clients',  [PortfolioController::class, 'saveClient'],  ['csrf']);
-
-        $r->post('/portfolio/{type}/{id}/toggle',  [PortfolioController::class, 'toggle'],  ['csrf']);
-        $r->post('/portfolio/{type}/{id}/delete',  [PortfolioController::class, 'destroy'], ['csrf']);
-
-        $r->post('/portfolio/{type}/{id}/images/{image}/delete',
-                 [PortfolioController::class, 'deleteImage'], ['csrf']);
-        $r->post('/portfolio/{type}/{id}/images/{image}/primary',
-                 [PortfolioController::class, 'primaryImage'], ['csrf']);
     });
 
     // -- The company's own social media
@@ -1349,15 +816,8 @@ $r->group(['auth'], function ($r) {
                  [SocialController::class, 'deleteImage'], ['csrf']);
     });
 
-    // -- Newsletter subscribers from the website footer
-    $r->group(['permission:newsletter.view'], function ($r) {
-        $r->get ('/newsletter',             [NewsletterController::class, 'index']);
-        $r->get ('/newsletter/export',      [NewsletterController::class, 'export']);
-        $r->post('/newsletter/{id}/remove', [NewsletterController::class, 'remove'], ['csrf']);
-    });
-
     // -- Chat
-    // Discussion attached to a job, client, document or artwork request.
+    // Discussion attached to a client or a document.
     $r->post('/threads/post', [ThreadController::class, 'post'], ['permission:chat.use', 'csrf']);
 
     $r->group(['permission:chat.use'], function ($r) {

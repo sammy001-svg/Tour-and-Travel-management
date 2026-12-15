@@ -48,32 +48,6 @@ class ImageLibrary
             'folder' => 'social',
             'max'    => 'social_images_max',
         ],
-
-        // The portfolio: what we built, what we printed, and the marks of
-        // the people we did it for. Same shape again, so a photograph on
-        // a public page goes through the same checks on what the file
-        // actually is as one on a stock item.
-        'project' => [
-            'table'  => 'site_project_images',
-            'fk'     => 'project_id',
-            'owner'  => 'site_projects',
-            'folder' => 'portfolio',
-            'max'    => 'project_images_max',
-        ],
-        'work' => [
-            'table'  => 'site_work_images',
-            'fk'     => 'work_id',
-            'owner'  => 'site_work',
-            'folder' => 'portfolio',
-            'max'    => 'work_images_max',
-        ],
-        'client' => [
-            'table'  => 'site_client_images',
-            'fk'     => 'client_id',
-            'owner'  => 'site_clients',
-            'folder' => 'portfolio',
-            'max'    => 'client_images_max',
-        ],
     ];
 
     public static function isKind(string $kind): bool

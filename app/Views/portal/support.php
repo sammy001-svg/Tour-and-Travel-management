@@ -24,7 +24,7 @@ require_once APP_PATH . '/Views/partials/icons.php';
         <span class="portal-empty__icon"><?= icon('message-circle') ?></span>
         <p class="portal-empty__title">Start the conversation</p>
         <p class="text-sm text-muted mb-0">
-          Ask us anything — a question about a job, an invoice, or something new you need.
+          Ask us anything — a question about a booking, an invoice, or something new you need.
         </p>
       </div>
     <?php else: ?>
@@ -56,7 +56,7 @@ require_once APP_PATH . '/Views/partials/icons.php';
   </section>
 
   <p class="text-xs text-muted mt-8 text-center">
-    We aim to reply within one business day. For the fastest response, include your job or invoice number.
+    We aim to reply within one business day. For the fastest response, include your invoice or quotation number.
   </p>
 </div>
 

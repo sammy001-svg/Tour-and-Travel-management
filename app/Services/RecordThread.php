@@ -5,7 +5,7 @@ use App\Core\Auth;
 use App\Core\Database;
 
 /**
- * The discussion attached to a job, client, invoice or artwork request.
+ * The discussion attached to a client, a lead or a document.
  *
  * A thread is an ordinary chat conversation carrying an entity, so it
  * gets messages, attachments, mentions, unread counts and search for
@@ -16,10 +16,8 @@ class RecordThread
 {
     /** What a thread may be attached to, and where it lives. */
     public const ENTITIES = [
-        'job'      => ['label' => 'Job card',         'path' => '/jobs/'],
         'client'   => ['label' => 'Client',           'path' => '/clients/'],
         'document' => ['label' => 'Document',         'path' => '/invoices/'],
-        'artwork'  => ['label' => 'Artwork request',  'path' => '/artwork/'],
         'lead'     => ['label' => 'Lead',             'path' => '/leads/'],
     ];
 

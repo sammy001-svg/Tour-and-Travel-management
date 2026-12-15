@@ -153,8 +153,8 @@ class Contacts
      * alternative number still held on the client record.
      *
      * `clients.alt_phone` is read here rather than migrated away because
-     * the partner portal's registration form still writes it. phones()
-     * dedupes, so a number in both places costs one text, not two.
+     * older client records still carry it. phones() dedupes, so a number
+     * in both places costs one text, not two.
      *
      * @return array<int,array<string,mixed>>
      */

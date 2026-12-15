@@ -114,26 +114,12 @@ $val = static function (string $key, $fallback = '') use ($expense) {
       <div class="card">
         <div class="card__head">
           <div>
-            <div class="card__title">Job costing</div>
-            <div class="card__sub">Optional — link the cost to a client job.</div>
+            <div class="card__title">Client</div>
+            <div class="card__sub">Optional — link the cost to a client.</div>
           </div>
         </div>
         <div class="card__body">
           <div class="form-grid form-grid--2">
-            <div class="field">
-              <label class="label" for="job_id">Book against a job</label>
-              <select class="select" id="job_id" name="job_id">
-                <option value="">— Not job-specific —</option>
-                <?php foreach ($jobs as $j): ?>
-                  <option value="<?= (int) $j['id'] ?>"
-                          <?= (int) $val('job_id', $preJobId) === (int) $j['id'] ? 'selected' : '' ?>>
-                    <?= e($j['job_number']) ?> — <?= e(str_excerpt($j['title'], 38)) ?> (<?= e($j['client_name']) ?>)
-                  </option>
-                <?php endforeach; ?>
-              </select>
-              <span class="field-hint">Costs booked to a job show up in its margin.</span>
-            </div>
-
             <div class="field">
               <label class="label" for="client_id">Related client</label>
               <select class="select" id="client_id" name="client_id">

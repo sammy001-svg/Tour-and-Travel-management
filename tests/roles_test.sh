@@ -40,7 +40,6 @@ eq "registers a walk-in client" "$(code /clients/create)"   "200"
 eq "logs an enquiry"            "$(code /leads/create)"     "200"
 eq "raises a quotation"         "$(code /quotations/create)" "200"
 eq "sees what is owed"          "$(code /payments)"         "200"
-eq "checks a job is ready"      "$(code /jobs)"             "200"
 
 echo ""
 echo "=== 2. Reception stops at the books ==="
@@ -48,7 +47,6 @@ eq "no expenses"        "$(code /expenses)" "403"
 eq "no reports"         "$(code /reports)"  "403"
 eq "no settings"        "$(code /settings)" "403"
 eq "no user accounts"   "$(code /users)"    "403"
-eq "cannot open a job card" "$(code /jobs/create)" "403"
 
 echo ""
 echo "=== 3. The company's margin is not shown to everyone ==="
@@ -62,19 +60,6 @@ eq "reception: sees revenue" "$(curl -s -b "$JAR" "$BASE/dashboard" | grep -c 'C
 eq "reception: NOT the margin" "$(curl -s -b "$JAR" "$BASE/dashboard" | grep -c 'Net this month')"     "0"
 signin finance Role@2026
 eq "finance: sees the margin" "$(curl -s -b "$JAR" "$BASE/dashboard" | grep -c 'Net this month')"      "1"
-# The newsletter list is people's email addresses, given for one purpose.
-# Marketing may read and export it; the print floor and general staff
-# have no reason to.
-signin production Role@2026
-eq "production: no newsletter list"  "$(code /newsletter)"        "403"
-eq "production: no export either"    "$(code /newsletter/export)" "403"
-signin staff Role@2026
-eq "staff: no newsletter list"       "$(code /newsletter)"        "403"
-signin sales Role@2026
-eq "sales: can read the list"        "$(code /newsletter)"        "200"
-eq "sales: can manage testimonials"  "$(code /testimonials)"      "200"
-signin production Role@2026
-eq "production: cannot publish testimonials" "$(code /testimonials)" "403"
 
 echo ""
 echo "=== 4. Two roles grant the union of both ==="

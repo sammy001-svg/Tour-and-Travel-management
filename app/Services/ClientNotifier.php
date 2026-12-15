@@ -11,7 +11,7 @@ use App\Core\Database;
  * that without a cache.
  *
  * Call notify() from anywhere that changes something a client should know about:
- * job stage changes, invoice issued, payment received, proof available. The link
+ * quotation sent, invoice issued, payment received. The link
  * should be a relative portal URL so the client lands on the right page.
  */
 class ClientNotifier
@@ -20,10 +20,10 @@ class ClientNotifier
      * Write a notification row for this client.
      *
      * @param int    $clientId The client (not client_user) id
-     * @param string $event    Machine name, e.g. 'job_stage_changed'
+     * @param string $event    Machine name, e.g. 'invoice_issued'
      * @param string $title    One-line headline shown in the feed
      * @param string $body     Short supporting sentence (optional)
-     * @param string $link     Relative portal URL, e.g. '/portal/jobs/4'
+     * @param string $link     Relative portal URL, e.g. '/portal/invoices/4'
      */
     public static function notify(
         int    $clientId,

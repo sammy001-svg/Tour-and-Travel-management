@@ -112,7 +112,6 @@ class ClientController extends Controller
             'title'    => 'New Client',
             'client'   => null,
             'contacts' => [],
-            'partners' => $this->activePartners(),
         ]);
     }
 
@@ -128,8 +127,6 @@ class ClientController extends Controller
 
         $contacts = Contacts::parse($request->array('contacts'))['rows'];
         Contacts::save($id, $contacts);
-
-        $this->applyPartner($request, $id);
 
         ActivityLog::record(
             'client_created',
@@ -226,17 +223,6 @@ class ClientController extends Controller
             'activities'   => [],
             'openInvoices' => [],
             'stkEnabled'   => \App\Core\Settings::bool('kopokopo_enabled'),
-
-            // What the client has told us they want. Answered ones first:
-            // those are the ones with something in them to work from.
-            'jobRequests'  => Database::all(
-                "SELECT id, reference, brief_type, status, title, created_at, submitted_at
-                   FROM job_requests
-                  WHERE client_id = :id AND status <> 'cancelled'
-               ORDER BY FIELD(status, 'submitted','opened','sent','draft','actioned'),
-                        created_at DESC",
-                ['id' => $client['id']]
-            ),
         ];
 
         // Invoices with a balance — the STK Push panel targets these.
@@ -303,7 +289,6 @@ class ClientController extends Controller
             'title'    => 'Edit ' . $client['name'],
             'client'   => $client,
             'contacts' => Contacts::forClient((int) $client['id']),
-            'partners' => $this->activePartners(),
         ]);
     }
 
@@ -318,8 +303,6 @@ class ClientController extends Controller
 
         $contacts = Contacts::parse($request->array('contacts'))['rows'];
         Contacts::save((int) $client['id'], $contacts);
-
-        $this->applyPartner($request, (int) $client['id']);
 
         ActivityLog::record(
             'client_updated',
@@ -450,64 +433,6 @@ class ClientController extends Controller
             'credit_limit'   => $request->decimal('credit_limit'),
             'status'         => (string) $request->input('status', 'active'),
         ];
-    }
-
-    /**
-     * Who a client may be tagged to.
-     *
-     * Only active partners: a suspended or refused one must not be
-     * selectable, and a pending application is not a partner yet.
-     */
-    private function activePartners(): array
-    {
-        if (!Auth::can('partners.manage')) {
-            return [];
-        }
-
-        return Database::all(
-            "SELECT id, name, company, default_rate FROM partners
-              WHERE status = 'active'
-           ORDER BY COALESCE(company, name)"
-        );
-    }
-
-    /**
-     * Tag a client to a partner, or move them, and rebuild the ledger.
-     *
-     * The commission history has to follow the tag or the books say one
-     * thing and the partner portal another. Deliberately not part of
-     * fields(): it is only ever set by somebody allowed to set it, and a
-     * form that omits the field must not clear it.
-     */
-    private function applyPartner(Request $request, int $clientId): void
-    {
-        if (!Auth::can('partners.manage') || $request->input('partner_id') === null) {
-            return;
-        }
-
-        $raw     = trim((string) $request->input('partner_id'));
-        $partner = $raw === '' ? null : (int) $raw;
-
-        $current = Database::scalar('SELECT partner_id FROM clients WHERE id = :c', ['c' => $clientId]);
-        $current = $current === null ? null : (int) $current;
-
-        if ($partner === $current) {
-            return;
-        }
-
-        Database::update('clients', [
-            'partner_id'        => $partner,
-            'partner_linked_at' => $partner === null ? null : date('Y-m-d H:i:s'),
-        ], ['id' => $clientId]);
-
-        \App\Services\Commission::resyncClient($clientId);
-
-        ActivityLog::record(
-            'client_partner_changed',
-            'client',
-            $clientId,
-            $partner === null ? 'Removed the introducing partner' : 'Tagged to partner #' . $partner
-        );
     }
 
     /**

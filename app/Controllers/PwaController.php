@@ -61,7 +61,7 @@ class PwaController extends Controller
         return [
             'name'             => $name,
             'short_name'       => $short,
-            'description'      => 'Quotations, invoices, production and deliveries for ' . $name . '.',
+            'description'      => 'Clients, quotations, invoices and payments for ' . $name . '.',
             'start_url'        => url('/dashboard'),
             'scope'            => url('/'),
             'display'          => 'standalone',
@@ -73,8 +73,8 @@ class PwaController extends Controller
             'icons'            => $icons,
             'shortcuts'        => [
                 [
-                    'name'  => 'Production board',
-                    'url'   => url('/jobs'),
+                    'name'  => 'Clients',
+                    'url'   => url('/clients'),
                     'icons' => [['src' => url('icon-192.png'), 'sizes' => '192x192']],
                 ],
                 [
@@ -219,27 +219,12 @@ class PwaController extends Controller
     /**
      * URLs worth having cached before the signal goes.
      *
-     * The jobs this user is working on and the clients they touched
-     * recently — the pages someone actually opens on a workshop floor.
+     * The clients touched recently — the pages someone is most likely to
+     * need when the signal drops.
      */
     public function precache(Request $request): void
     {
-        $urls = [url('/dashboard'), url('/jobs')];
-
-        if (Auth::check() && Auth::can('jobs.view')) {
-            $jobs = Database::all(
-                "SELECT id FROM jobs
-                  WHERE stage NOT IN ('delivered','cancelled')
-                    AND (assigned_to = :uid OR assigned_to IS NULL)
-               ORDER BY COALESCE(due_date, created_at)
-                  LIMIT 25",
-                ['uid' => Auth::id()]
-            );
-
-            foreach ($jobs as $job) {
-                $urls[] = url('/jobs/' . $job['id']);
-            }
-        }
+        $urls = [url('/dashboard')];
 
         if (Auth::check() && Auth::can('clients.view')) {
             $clients = Database::all(

@@ -363,55 +363,6 @@ class NotificationController extends Controller
         Response::to($path . $id);
     }
 
-    /** Tell a client their job is ready for collection. */
-    public function sendJobReady(Request $request): void
-    {
-        $this->authorize('jobs.manage');
-
-        $id = $request->paramInt('id');
-
-        $job = Database::first(
-            'SELECT j.*, c.name AS client_name, c.email AS client_email, c.phone AS client_phone,
-                    c.contact_person AS client_contact, d.doc_number
-               FROM jobs j
-               JOIN clients c ON c.id = j.client_id
-          LEFT JOIN documents d ON d.id = j.document_id
-              WHERE j.id = :id',
-            ['id' => $id]
-        );
-
-        if (!$job) {
-            throw new HttpException(404, 'That job card does not exist.');
-        }
-
-        $result = Notifier::dispatch('job_ready', Notifier::jobContext($job), true);
-        $send   = Notifier::processQueue(10);
-
-        if ($send['sent'] > 0) {
-            ActivityLog::record('job_ready_notified', 'job', $id, 'Told ' . $job['client_name'] . ' that ' . $job['job_number'] . ' is ready');
-
-            Database::insert('job_stages', [
-                'job_id'     => $id,
-                'from_stage' => $job['stage'],
-                'to_stage'   => $job['stage'],
-                'notes'      => 'Client notified that the job is ready for collection',
-                'user_id'    => Auth::id(),
-            ]);
-
-            Session::success($send['sent'] . ' message(s) sent to ' . $job['client_name'] . '.');
-        }
-
-        if ($send['failed'] > 0) {
-            Session::error('Some messages could not be sent — check the message log.');
-        }
-
-        foreach ($result['skipped'] as $reason) {
-            Session::warning($reason);
-        }
-
-        Response::to('/jobs/' . $id);
-    }
-
     public function retry(Request $request): void
     {
         $this->authorize('settings.manage');

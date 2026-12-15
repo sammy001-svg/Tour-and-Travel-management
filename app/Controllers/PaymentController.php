@@ -545,24 +545,34 @@ class PaymentController extends Controller
         // Trust the amount M-Pesa actually moved over the amount we requested.
         $amount = $parsed['amount'] ?? (float) $stk['amount'];
 
-        // A prompt raised to buy SMS units settles by handing the units
-        // over, not by posting a payment against an invoice — there is no
-        // invoice, and for a partner there is not even a client. Same
-        // M-Pesa integration, same callback, different thing bought.
-        if (($stk['purpose'] ?? 'invoice') === 'bulk_sms') {
-            \App\Services\BulkSms\Topup::settle((int) $stk['bulk_purchase_id'], $parsed['receipt']);
+        // Only invoice payments are settled here. A prompt raised for
+        // anything else — such as SMS-unit top-ups from the retired Bulk SMS
+        // platform, still pending when it was removed — must not be posted
+        // against an invoice it never belonged to. The money did arrive, so
+        // it is recorded with its M-Pesa receipt and flagged for a person to
+        // reconcile by hand.
+        $purpose = (string) ($stk['purpose'] ?? 'invoice');
 
+        if ($purpose !== 'invoice') {
             Database::update('stk_requests', [
                 'status'           => 'success',
                 'mpesa_receipt'    => $parsed['receipt'],
-                'result_desc'      => 'SMS units paid for',
+                'result_desc'      => mb_substr('Paid but not applied: "' . $purpose . '" payments are no longer handled. Reconcile by hand.', 0, 255),
                 'callback_payload' => mb_substr($rawPayload, 0, 6000),
                 'callback_at'      => date('Y-m-d H:i:s'),
             ], ['id' => $stk['id']]);
 
-            ActivityLog::record('stk_success', 'stk_request', (int) $stk['id'],
-                'M-Pesa payment of ' . money($amount) . ' for SMS units'
-                . ($parsed['receipt'] ? ' (ref ' . $parsed['receipt'] . ')' : ''));
+            Logger::warning('M-Pesa payment received for a retired purpose; not applied', [
+                'stk_request' => $stk['id'],
+                'purpose'     => $purpose,
+                'amount'      => $amount,
+                'receipt'     => $parsed['receipt'],
+            ]);
+
+            ActivityLog::record('stk_unapplied', 'stk_request', (int) $stk['id'],
+                'M-Pesa payment of ' . money($amount) . ' received for "' . $purpose
+                . '", which is no longer handled. Reconcile by hand'
+                . ($parsed['receipt'] ? ' (ref ' . $parsed['receipt'] . ')' : '') . '.');
 
             return;
         }

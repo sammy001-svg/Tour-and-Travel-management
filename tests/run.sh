@@ -21,8 +21,8 @@ fi
 if [ $# -gt 0 ]; then
   SUITES=("$@")
 else
-  SUITES=(smoke roles permissions approval leads letters jobs meetings services images renewals etims portfolio demos remember
-          paylink webhook notify client_contacts queue whatsapp chat livechat livechat_alerts livechat_replies social social_rhythm mail backup brief portal partners partner_clients payouts hr bulk_sms sms_migration deploy crawl)
+  SUITES=(smoke roles permissions approval leads letters meetings services images renewals etims remember
+          paylink webhook notify client_contacts queue whatsapp chat social social_rhythm mail backup portal hr deploy crawl)
 fi
 
 TOTAL_PASS=0

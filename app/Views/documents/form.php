@@ -292,7 +292,7 @@ $rows = $existingItems ?: [];
             <div class="field">
               <label class="label" for="notes">Notes to client</label>
               <textarea class="textarea" id="notes" name="notes" rows="4"
-                        placeholder="Delivery details, artwork requirements…"><?= e($val('notes')) ?></textarea>
+                        placeholder="Anything the client should know…"><?= e($val('notes')) ?></textarea>
             </div>
             <div class="field">
               <label class="label" for="terms">Terms &amp; conditions</label>

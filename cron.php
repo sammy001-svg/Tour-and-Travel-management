@@ -89,28 +89,7 @@ if ($lockHandle === false || !flock($lockHandle, LOCK_EX | LOCK_NB)) {
 
 try {
     // -----------------------------------------------------------------
-    // 0. Bulk SMS campaigns
-    // -----------------------------------------------------------------
-    // Campaigns normally start the moment they are queued. This is the
-    // safety net: campaigns whose scheduled time has come, campaigns on a
-    // host that refused to start a background worker, and campaigns whose
-    // worker died, which are picked up where they stopped. First, because
-    // a customer waiting on a scheduled send is waiting on the clock.
-    try {
-        $sms = \App\Services\BulkSms\Worker::tick();
-
-        if ($sms['started'] !== [] || $sms['rescued'] > 0 || $sms['stale'] > 0) {
-            say(sprintf('Bulk SMS: started %d campaign(s), rescued %d, timed out %d single send(s)',
-                count($sms['started']), $sms['rescued'], $sms['stale']));
-        }
-    } catch (\Throwable $e) {
-        // Before migration 039 there are no tables to look in. Nothing
-        // else in the run depends on this, so it must not stop it.
-        alert('Bulk SMS dispatch failed: ' . $e->getMessage());
-    }
-
-    // -----------------------------------------------------------------
-    // 0b. Social media that is due, and social media that was missed
+    // 0. Social media that is due, and social media that was missed
     // -----------------------------------------------------------------
     // Near the front with the other two because this is also about
     // somebody waiting: a post scheduled for nine this morning that is
@@ -171,7 +150,7 @@ try {
     //
     //    Nothing goes out unless we can build a real link. Cron has no HTTP
     //    request to borrow a hostname from, so without app.url every share
-    //    link, proof link and logo would point at localhost. Holding the
+    //    link and logo would point at localhost. Holding the
     //    message costs a run; sending a dead link costs a customer.
     // -----------------------------------------------------------------
     $canLink = Notifier::canBuildLinks();
@@ -254,8 +233,8 @@ try {
     // links in it were built, or were not, when it was queued — which
     // is where that guard belongs, and where it is. Refusing to post
     // the envelope now does not change what is inside it, and an office
-    // with no app.url had every staff notification, every partner alert
-    // and every renewal reminder sit at 'queued' with attempts = 0 for
+    // with no app.url had every staff notification and every renewal
+    // reminder sit at 'queued' with attempts = 0 for
     // ever, with nothing on any screen saying why.
     //
     // The window is a different question and is asked separately: it
@@ -376,77 +355,6 @@ try {
         );
 
         say('Warned the administrators: ' . $howLong);
-    }
-
-    // -----------------------------------------------------------------
-    // 5b. Remind somebody that the partners need paying
-    // -----------------------------------------------------------------
-    // Commission is paid monthly, which means it is paid by somebody
-    // remembering — and a thing a business owes that depends on somebody
-    // remembering is a thing it eventually forgets. On the payout day,
-    // once, say what is owed and for which month.
-    //
-    // The month named is the one just gone, not the current one: this
-    // month is still being earned, and a run against a moving total is
-    // not a run.
-    $payoutDay = max(1, min(28, Settings::int('partner_payout_day', 5)));
-
-    if (Settings::bool('partners_enabled', true) && (int) date('j') === $payoutDay) {
-        $period = date('Y-m', strtotime('first day of last month'));
-        $owed   = \App\Services\Commission::runFor($period);
-
-        $due = 0.0;
-        foreach ($owed as $row) {
-            $due += (float) $row['due'];
-        }
-
-        // Same lock as the stale-backup warning, and for the same reason:
-        // cron runs every few minutes, and a reminder that arrives every
-        // few minutes is one nobody reads.
-        $alreadySaid = false;
-
-        if ($due > 0.009) {
-            try {
-                Database::run(
-                    'INSERT INTO notification_locks (lock_key) VALUES (:k)',
-                    ['k' => 'partner:payout:' . $period]
-                );
-            } catch (\Throwable) {
-                $alreadySaid = true;
-            }
-        }
-
-        if ($due > 0.009 && !$alreadySaid) {
-            $waiting = count(array_filter(
-                $owed,
-                static fn(array $r): bool => (float) $r['due'] > 0.009
-            ));
-
-            // Nobody can be paid without one, so it is worth saying in the
-            // same breath rather than being found at the moment of paying.
-            $noPin = count(array_filter(
-                $owed,
-                static fn(array $r): bool => (float) $r['due'] > 0.009 && trim((string) $r['kra_pin']) === ''
-            ));
-
-            StaffNotifier::notify(
-                StaffNotifier::withRole(['admin', 'finance']),
-                [
-                    'event' => 'partner_payout_due',
-                    'title' => 'Partner commission is due for ' . date('F Y', strtotime($period . '-01')),
-                    'body'  => money($due) . ' is owed across ' . $waiting . ' partner'
-                             . ($waiting === 1 ? '' : 's') . '.'
-                             . ($noPin > 0
-                                ? ' ' . $noPin . ' of them ' . ($noPin === 1 ? 'has' : 'have')
-                                  . ' no KRA PIN on file and cannot be paid yet.'
-                                : ''),
-                    'link'  => '/partners-admin/runs?period=' . $period,
-                ],
-                ['email' => true, 'sms' => false]
-            );
-
-            say('Partner payout due for ' . $period . ': ' . money($due) . ' across ' . $waiting);
-        }
     }
 
     // -----------------------------------------------------------------

@@ -10,7 +10,6 @@ use App\Core\Request;
 use App\Core\Response;
 use App\Core\Session;
 use App\Core\Settings;
-use App\Services\Payouts;
 use App\Services\Payroll;
 
 /**
@@ -103,7 +102,7 @@ class PayrollController extends Controller
             foreach ($people as $person) {
                 $items = Payroll::itemsFor((int) $person['id'], $period);
                 $slip  = Payroll::calculate($person, $items, $rates);
-                $where = Payouts::destinationFor($person + ['status' => 'active']);
+                $where = Payroll::destinationFor($person);
 
                 $payslipId = Database::insert('payslips', [
                     'run_id'          => $runId,
@@ -336,7 +335,7 @@ class PayrollController extends Controller
 
             foreach ($slips as $s) {
                 $rows[] = [
-                    Payouts::msisdn((string) $s['destination']),
+                    Payroll::msisdn((string) $s['destination']),
                     number_format((float) $s['net_pay'], 2, '.', ''),
                     $s['employee_name'],
                     $s['employee_number'],

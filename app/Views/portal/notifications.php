@@ -34,8 +34,8 @@ $eventIcon = static fn(string $e): string => match ($e) {
       <div class="text-muted" style="font-size:30px;line-height:1"><?= icon('bell') ?></div>
       <div class="card__title mt-8">Nothing yet</div>
       <p class="text-sm text-muted mb-0">
-        When something changes — a job moves stage, an invoice is issued, a proof is ready —
-        it will appear here.
+        When something changes — a quotation is sent, an invoice is issued, a payment
+        is received — it will appear here.
       </p>
     </div>
   <?php else: ?>

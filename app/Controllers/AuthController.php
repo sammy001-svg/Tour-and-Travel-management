@@ -19,10 +19,10 @@ class AuthController extends Controller
     /**
      * The front door.
      *
-     * Three kinds of account sign in here and none of them works in the
-     * other two's form, so the first thing asked is which one you are.
-     * Somebody already signed in is not asked at all — they are sent to
-     * whichever of the three they are signed in to.
+     * Staff and clients sign in at different doors and neither account
+     * works in the other's form, so the first thing asked is which one you
+     * are. Somebody already signed in is not asked at all — they are sent
+     * to whichever of the two they are signed in to.
      */
     public function choose(Request $request): void
     {
@@ -34,14 +34,9 @@ class AuthController extends Controller
             Response::to('/portal');
         }
 
-        if (\App\Core\PartnerAuth::check()) {
-            Response::to('/partners');
-        }
-
         $this->view('auth/choose', [
             'title'     => 'Sign in',
             'portalOn'  => \App\Core\Settings::bool('portal_enabled', true),
-            'partnerOn' => \App\Core\Settings::bool('partners_enabled', true),
             // Not a door, so it wears no badge.
             'authKind'  => 'none',
         ], 'auth');

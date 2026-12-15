@@ -158,7 +158,7 @@
         <div class="field mb-12">
           <label class="label" for="nr_title">What do you need to do? <span class="req">*</span></label>
           <input class="input" id="nr_title" name="title" required maxlength="200"
-                 placeholder="e.g. Chase Acme Ltd for artwork approval">
+                 placeholder="e.g. Chase Acme Ltd for the signed quotation">
         </div>
         <div class="field mb-12">
           <label class="label" for="nr_when">When <span class="req">*</span></label>

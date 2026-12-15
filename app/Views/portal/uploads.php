@@ -4,16 +4,16 @@ require_once APP_PATH . '/Views/partials/icons.php';
 $state = [
     'new'      => ['navy',  'With our team'],
     'seen'     => ['amber', 'Being looked at'],
-    'attached' => ['green', 'On your job'],
+    'attached' => ['green', 'Filed with your account'],
 ];
 ?>
 
 <div class="portal-wrap">
   <div class="portal-hello">
-    <h1 class="portal-h1">Send us your artwork</h1>
+    <h1 class="portal-h1">Send us files</h1>
     <p class="portal-lede">
-      Logos, print-ready files, photographs, a document to be typeset —
-      anything we need to do the work. It lands with our team straight away.
+      Documents, photographs, forms we have asked you for — anything we
+      need from you. It lands with our team straight away.
     </p>
   </div>
 
@@ -44,9 +44,9 @@ $state = [
         <div class="field">
           <label class="label" for="note">What is it for?</label>
           <input class="input" type="text" id="note" name="note" maxlength="500"
-                 placeholder="e.g. Banner artwork for the Westlands expo, 3m x 1m">
+                 placeholder="e.g. Passport copies for the booking">
           <span class="field-hint">
-            One line saves a phone call. Sizes, quantities, when you need it.
+            One line saves a phone call.
           </span>
         </div>
 

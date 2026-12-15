@@ -357,4 +357,74 @@ class Payroll
             ['last' => $last, 'first' => $first]
         );
     }
+
+    /**
+     * Where somebody's net pay goes, as it is written onto their payslip.
+     *
+     * Null when we cannot say: no method chosen, the details that method
+     * needs are missing, or they are paid in cash (which the payslip
+     * records in words rather than as a destination).
+     *
+     * @return array{destination: ?string, name: ?string}
+     */
+    public static function destinationFor(array $employee): array
+    {
+        $none = ['destination' => null, 'name' => null];
+
+        switch ((string) ($employee['pay_method'] ?? '')) {
+            case 'mpesa':
+                $phone = trim((string) ($employee['pay_phone'] ?? ''))
+                      ?: trim((string) ($employee['phone'] ?? ''));
+
+                return $phone === '' ? $none : [
+                    'destination' => $phone,
+                    'name'        => (string) ($employee['name'] ?? ''),
+                ];
+
+            case 'bank':
+                $account = trim((string) ($employee['bank_account_no'] ?? ''));
+                $bank    = trim((string) ($employee['bank_name'] ?? ''));
+
+                if ($account === '' || $bank === '') {
+                    return $none;
+                }
+
+                // The name on the instruction: the bank matches on the
+                // name it holds, which is not always the one we use.
+                return [
+                    'destination' => $account,
+                    'name'        => trim((string) ($employee['bank_account_name'] ?? ''))
+                                     ?: (string) ($employee['name'] ?? ''),
+                ];
+        }
+
+        return $none;
+    }
+
+    /**
+     * A Kenyan mobile number in the form a payment file wants.
+     *
+     * People give us 07…, +254…, 254… and 7… interchangeably, and a file
+     * with four spellings of the same thing in it fails on whichever ones
+     * the bank does not recognise.
+     */
+    public static function msisdn(string $phone): string
+    {
+        $digits = preg_replace('/[^0-9]/', '', $phone) ?? '';
+
+        if (str_starts_with($digits, '254')) {
+            return $digits;
+        }
+
+        if (str_starts_with($digits, '0')) {
+            return '254' . substr($digits, 1);
+        }
+
+        // A bare 7xxxxxxxx or 1xxxxxxxx.
+        if (strlen($digits) === 9 && (str_starts_with($digits, '7') || str_starts_with($digits, '1'))) {
+            return '254' . $digits;
+        }
+
+        return $digits;
+    }
 }

@@ -151,14 +151,6 @@ $isEmail = $n['channel'] === 'email';
           </div>
         </div>
       <?php endif; ?>
-    <?php elseif ($n['entity_type'] === 'job' && $n['entity_id']): ?>
-      <div class="card">
-        <div class="card__body">
-          <a class="btn btn--outline btn--block" href="<?= url('/jobs/' . $n['entity_id']) ?>">
-            <?= icon('printer') ?> Open job card
-          </a>
-        </div>
-      </div>
     <?php endif; ?>
   </aside>
 </div>

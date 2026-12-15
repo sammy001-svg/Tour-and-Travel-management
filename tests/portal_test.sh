@@ -461,7 +461,7 @@ ne "no em dash where a date should be" "$(echo "$STMT" | grep -c 'in the order i
 has "a range can be asked for"         "$STMT" 'name="from"'
 
 echo ""
-echo "=== 15. Sending us artwork ==="
+echo "=== 15. Sending us files ==="
 UIMG="C:/Users/Shanfix/AppData/Local/Temp/shanfix-portal"
 UIMGB="/c/Users/Shanfix/AppData/Local/Temp/shanfix-portal"
 rm -rf "$UIMGB"; mkdir -p "$UIMGB"

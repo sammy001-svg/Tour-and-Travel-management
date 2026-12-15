@@ -24,7 +24,6 @@ signin() {
 id_for() {
   case "$1" in
     /clients/*)         q "SELECT id FROM clients ORDER BY id LIMIT 1;" ;;
-    /jobs/*)            q "SELECT id FROM jobs ORDER BY id LIMIT 1;" ;;
     /leads/*)           q "SELECT id FROM leads ORDER BY id LIMIT 1;" ;;
     /suppliers/*)       q "SELECT id FROM suppliers ORDER BY id LIMIT 1;" ;;
     /inventory/*)       q "SELECT id FROM inventory_items ORDER BY id LIMIT 1;" ;;
@@ -35,10 +34,7 @@ id_for() {
     /expenses/*)        q "SELECT id FROM expenses ORDER BY id LIMIT 1;" ;;
     /notifications/*)   q "SELECT id FROM notifications ORDER BY id LIMIT 1;" ;;
     /alerts/*)          q "SELECT id FROM staff_notifications ORDER BY id LIMIT 1;" ;;
-    /requests/*)        q "SELECT id FROM job_requests ORDER BY id LIMIT 1;" ;;
     /chat/*)            q "SELECT id FROM chat_conversations ORDER BY id LIMIT 1;" ;;
-    /artwork/*)         q "SELECT id FROM artwork_requests ORDER BY id LIMIT 1;" ;;
-    /delivery-notes/*)  q "SELECT id FROM delivery_notes ORDER BY id LIMIT 1;" ;;
     /purchase-orders/*) q "SELECT id FROM purchase_orders ORDER BY id LIMIT 1;" ;;
     /sms-campaigns/*)   q "SELECT id FROM sms_campaigns ORDER BY id LIMIT 1;" ;;
     /quotations/*)      q "SELECT id FROM documents WHERE doc_type='quotation' ORDER BY id LIMIT 1;" ;;
@@ -122,11 +118,6 @@ for p in "${RAW[@]}"; do
     v=$(id_for "$p")
     [ -z "$v" ] && continue          # nothing of that kind exists to look at
     p=${p//\{id\}/$v}
-  fi
-  if [[ "$p" == *"{fileId}"* ]]; then
-    v=$(q "SELECT id FROM job_request_files ORDER BY id LIMIT 1;")
-    [ -z "$v" ] && continue          # nothing attached anywhere yet
-    p=${p//\{fileId\}/$v}
   fi
   if [[ "$p" == *"{userId}"* ]]; then
     p=${p//\{userId\}/$(q "SELECT id FROM users ORDER BY id LIMIT 1;")}

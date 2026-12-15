@@ -287,12 +287,9 @@ q "INSERT INTO user_permissions (user_id,permission,allowed) VALUES ($UID_T,'lea
 eq "one whose lead work was taken away is not" \
    "$($PHP "$ROOT/tests/helpers/users_with.php" leads.manage | grep -c "^$UID_T\$")" "0"
 
-q "UPDATE user_permissions SET allowed=1, permission='livechat.use' WHERE user_id=$UID_T;"
-eq "and one granted live chat by hand is offered it" \
-   "$($PHP "$ROOT/tests/helpers/users_with.php" livechat.use | grep -c "^$UID_T\$")" "1"
-
-# The department screen builds its staff list from the same question.
-has "so the chat department screen offers them" "$(page /livechat/departments)" "Perm Target"
+q "UPDATE user_permissions SET allowed=1, permission='reports.view' WHERE user_id=$UID_T;"
+eq "and one granted reports by hand is offered them" \
+   "$($PHP "$ROOT/tests/helpers/users_with.php" reports.view | grep -c "^$UID_T\$")" "1"
 
 q "DELETE FROM user_permissions WHERE user_id=$UID_T;"
 

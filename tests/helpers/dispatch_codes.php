@@ -11,7 +11,7 @@ require getenv('SHANFIX_ROOT') . '/app/bootstrap.php';
 App\Core\Config::load(CONFIG_PATH . '/config.php');
 App\Core\Database::connect(App\Core\Config::get('db'));
 
-foreach (['client_otp' => '123456', 'partner_code' => '654321'] as $event => $code) {
+foreach (['client_otp' => '123456'] as $event => $code) {
     App\Services\Notifier::dispatch($event, [
         'entity_type'  => 'client',
         'entity_id'    => 1,

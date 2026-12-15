@@ -86,19 +86,6 @@ $paidPct = $total > 0 ? min(100, ($paid / $total) * 100) : 0;
       <?php endif; ?>
     <?php endif; ?>
 
-    <?php if (can('jobs.manage') && $type !== 'receipt' && $doc['status'] !== 'cancelled'): ?>
-      <?php if ($job): ?>
-        <a class="btn btn--outline" href="<?= url('/jobs/' . $job['id']) ?>">
-          <?= icon('printer') ?> <?= e($job['job_number']) ?>
-        </a>
-      <?php else: ?>
-        <form method="post" action="<?= url('/documents/' . $doc['id'] . '/job') ?>" style="display:inline">
-          <?= csrf_field() ?>
-          <button class="btn btn--outline" type="submit"><?= icon('printer') ?> Raise job card</button>
-        </form>
-      <?php endif; ?>
-    <?php endif; ?>
-
     <div class="dropdown">
       <button class="btn btn--outline" type="button" data-dropdown aria-label="More actions for this document"><?= icon('more') ?></button>
       <div class="dropdown__menu">

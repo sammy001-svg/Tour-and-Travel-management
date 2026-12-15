@@ -40,7 +40,7 @@ eq "a manager can still open a lead to edit" \
    "$(code "/leads/$(q "SELECT id FROM leads ORDER BY id LIMIT 1;")/edit")" "200"
 eq "and still raise an invoice" "$(code /invoices/create)" "200"
 
-for spec in "leads:/leads/%s/delete" "jobs:/jobs/%s/delete" "expenses:/expenses/%s/delete" "clients:/clients/%s/delete"; do
+for spec in "leads:/leads/%s/delete" "expenses:/expenses/%s/delete" "clients:/clients/%s/delete"; do
   TBL="${spec%%:*}"
   PAT="${spec#*:}"
   ID=$(q "SELECT id FROM $TBL ORDER BY id LIMIT 1;")

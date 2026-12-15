@@ -36,18 +36,6 @@ $myAlerts = 0;
 if ($me) {
     $myAlerts = \App\Services\StaffNotifier::unreadCount((int) $me['id']);
 }
-
-// Jobs badge: what this user still has to produce.
-$openJobs = 0;
-if ($me && can('jobs.view')) {
-    $openJobs = (int) Database::scalar(
-        "SELECT COUNT(*) FROM jobs
-          WHERE stage NOT IN ('delivered','cancelled')
-            AND (assigned_to = :uid OR assigned_to IS NULL)",
-        ['uid' => $me['id']],
-        0
-    );
-}
 ?>
 <!doctype html>
 <html lang="en">
@@ -158,12 +146,11 @@ if ($me && can('jobs.view')) {
 
       <?php
         // ── Sales ──────────────────────────────────────────────────────────
-        $showSales = can('leads.view') || can('clients.view')
-                  || can('requests.view') || can('letters.view');
+        $showSales = can('leads.view') || can('clients.view') || can('letters.view');
       ?>
       <?php if ($showSales): ?>
         <details class="nav-group" data-nav-group="sales"
-                 <?= $navOpen('/leads', '/clients', '/requests', '/letters') ? 'open' : '' ?>>
+                 <?= $navOpen('/leads', '/clients', '/letters') ? 'open' : '' ?>>
           <summary class="nav-group__label">
             <?= icon('target', 'nav-group__icon') ?>
             <span class="nav-group__text">Sales</span>
@@ -181,12 +168,6 @@ if ($me && can('jobs.view')) {
             <?php if (can('clients.view')): ?>
               <a class="nav-link <?= is_active_nav('/clients') ? 'is-active' : '' ?>" href="<?= url('/clients') ?>">
                 <?= icon('users', 'nav-link__icon') ?> Clients
-              </a>
-            <?php endif; ?>
-
-            <?php if (can('requests.view')): ?>
-              <a class="nav-link <?= is_active_nav('/requests') ? 'is-active' : '' ?>" href="<?= url('/requests') ?>">
-                <?= icon('inbox', 'nav-link__icon') ?> Job Briefs
               </a>
             <?php endif; ?>
 
@@ -229,45 +210,6 @@ if ($me && can('jobs.view')) {
             <a class="nav-link <?= is_active_nav('/agreements') ? 'is-active' : '' ?>" href="<?= url('/agreements') ?>">
               <?= icon('shield', 'nav-link__icon') ?> Agreements
             </a>
-
-          </div>
-        </details>
-      <?php endif; ?>
-
-      <?php
-        // ── Production ─────────────────────────────────────────────────────
-        $showProduction = can('jobs.view') || can('artwork.view');
-      ?>
-      <?php if ($showProduction): ?>
-        <details class="nav-group" data-nav-group="production"
-                 <?= $navOpen('/artwork', '/jobs', '/delivery-notes') ? 'open' : '' ?>>
-          <summary class="nav-group__label">
-            <?= icon('printer', 'nav-group__icon') ?>
-            <span class="nav-group__text">Production</span>
-            <span class="nav-group__dot" aria-hidden="true"></span>
-            <?= icon('chevron-down', 'nav-group__caret') ?>
-          </summary>
-          <div class="nav-group__items">
-
-            <?php if (can('artwork.view')): ?>
-              <a class="nav-link <?= is_active_nav('/artwork') ? 'is-active' : '' ?>" href="<?= url('/artwork') ?>">
-                <?= icon('image', 'nav-link__icon') ?> Artwork
-              </a>
-            <?php endif; ?>
-
-            <?php if (can('jobs.view')): ?>
-              <a class="nav-link <?= is_active_nav('/jobs') ? 'is-active' : '' ?>" href="<?= url('/jobs') ?>">
-                <?= icon('printer', 'nav-link__icon') ?> Job Board
-                <?php if (!empty($openJobs)): ?>
-                  <span class="nav-link__badge"><?= (int) $openJobs > 99 ? '99+' : (int) $openJobs ?></span>
-                <?php endif; ?>
-              </a>
-              <?php if (can('delivery.view')): ?>
-                <a class="nav-link <?= is_active_nav('/delivery-notes') ? 'is-active' : '' ?>" href="<?= url('/delivery-notes') ?>">
-                  <?= icon('archive', 'nav-link__icon') ?> Delivery Notes
-                </a>
-              <?php endif; ?>
-            <?php endif; ?>
 
           </div>
         </details>
@@ -351,40 +293,6 @@ if ($me && can('jobs.view')) {
                 <?= icon('bar-chart', 'nav-link__icon') ?> Reports
               </a>
             <?php endif; ?>
-
-          </div>
-        </details>
-      <?php endif; ?>
-
-      <?php
-        // ── Partners ───────────────────────────────────────────────────────
-        // The reseller programme. It used to sit under Sales, but partners
-        // are not our leads — they bring their own, and what we owe them
-        // is settled here rather than in Finance.
-      ?>
-      <?php if (can('partners.view')): ?>
-        <?php $partnersWaiting = \App\Services\Partners::waiting(); ?>
-        <details class="nav-group" data-nav-group="partners"
-                 <?= $navOpen('/partners-admin', '/payouts') ? 'open' : '' ?>>
-          <summary class="nav-group__label">
-            <?= icon('users', 'nav-group__icon') ?>
-            <span class="nav-group__text">Partners</span>
-            <span class="nav-group__dot" aria-hidden="true"></span>
-            <?= icon('chevron-down', 'nav-group__caret') ?>
-          </summary>
-          <div class="nav-group__items">
-
-            <a class="nav-link <?= is_active_nav('/partners-admin') ? 'is-active' : '' ?>"
-               href="<?= url('/partners-admin') ?>">
-              <?= icon('users', 'nav-link__icon') ?> Partners
-              <?php if ($partnersWaiting > 0): ?>
-                <span class="nav-link__badge"><?= $partnersWaiting ?></span>
-              <?php endif; ?>
-            </a>
-            <a class="nav-link <?= is_active_nav('/payouts') ? 'is-active' : '' ?>"
-               href="<?= url('/payouts') ?>">
-              <?= icon('dollar', 'nav-link__icon') ?> Payouts
-            </a>
 
           </div>
         </details>
@@ -483,49 +391,12 @@ if ($me && can('jobs.view')) {
               </a>
             <?php endif; ?>
 
-            <?php // Two different things that both involve texting. This one is
-                  // us messaging our own clients; the SMS platform further down
-                  // is the product customers and partners send their own texts
-                  // through — which is why they are no longer neighbours. ?>
             <?php if (can('sms.campaign')): ?>
               <a class="nav-link <?= is_active_nav('/sms-campaigns') ? 'is-active' : '' ?>"
                  href="<?= url('/sms-campaigns') ?>">
                 <?= icon('message', 'nav-link__icon') ?> Text our clients
               </a>
             <?php endif; ?>
-
-          </div>
-        </details>
-      <?php endif; ?>
-
-      <?php
-        // ── Products ───────────────────────────────────────────────────────
-        // Things we run for other people to use, rather than tools we use
-        // ourselves. Only the SMS platform so far; WhatsApp and USSD land
-        // beside it.
-      ?>
-      <?php if (can('bulksms.view')): ?>
-        <?php $smsWaiting = (int) \App\Core\Database::scalar(
-            "SELECT (SELECT COUNT(*) FROM bulk_sender_ids WHERE status = 'pending')
-                  + (SELECT COUNT(*) FROM bulk_purchases p JOIN bulk_accounts s ON s.id = p.seller_account_id
-                      WHERE p.status = 'pending' AND s.owner_type = 'house')", [], 0); ?>
-        <details class="nav-group" data-nav-group="products"
-                 <?= $navOpen('/bulk-sms') ? 'open' : '' ?>>
-          <summary class="nav-group__label">
-            <?= icon('zap', 'nav-group__icon') ?>
-            <span class="nav-group__text">Products</span>
-            <span class="nav-group__dot" aria-hidden="true"></span>
-            <?= icon('chevron-down', 'nav-group__caret') ?>
-          </summary>
-          <div class="nav-group__items">
-
-            <a class="nav-link <?= is_active_nav('/bulk-sms') ? 'is-active' : '' ?>"
-               href="<?= url('/bulk-sms') ?>">
-              <?= icon('smartphone', 'nav-link__icon') ?> SMS platform
-              <?php if ($smsWaiting > 0): ?>
-                <span class="nav-link__badge"><?= $smsWaiting ?></span>
-              <?php endif; ?>
-            </a>
 
           </div>
         </details>

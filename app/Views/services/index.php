@@ -18,8 +18,8 @@ $priceLabel = static function (array $s): string {
     return $prefix . money($s['price']) . $suffix;
 };
 
-// Cards by default. A service is something you sell, and the examples
-// behind it are the part worth seeing; the list stays for editing rates.
+// Cards by default. A service is something you sell, and its photo is the
+// part worth seeing; the list stays for editing rates.
 $view = ($_GET['view'] ?? 'cards') === 'table' ? 'table' : 'cards';
 
 $viewUrl = static function (string $mode): string {
@@ -119,19 +119,10 @@ $viewUrl = static function (string $mode): string {
             <a class="card service" href="<?= url('/services/' . $s['id']) ?>">
               <span class="service__shot <?= $s['cover_path'] ? '' : 'service__shot--empty' ?>">
                 <?php if ($s['cover_path']): ?>
-                  <?php
-                    // The approved artwork from a job linked to this service —
-                    // the most persuasive thing we can put on the card.
-                  ?>
+                  <?php // The service's own main photo. ?>
                   <img src="<?= url('files/' . $s['cover_path']) ?>" alt="" loading="lazy">
                 <?php else: ?>
                   <?= icon('layers') ?>
-                <?php endif; ?>
-
-                <?php if ((int) $s['example_count'] > 0): ?>
-                  <span class="service__count">
-                    <?= (int) $s['example_count'] ?> past job<?= (int) $s['example_count'] === 1 ? '' : 's' ?>
-                  </span>
                 <?php endif; ?>
 
                 <?php if (!$s['is_active']): ?>
@@ -177,11 +168,6 @@ $viewUrl = static function (string $mode): string {
                   <a class="table__primary" href="<?= url('/services/' . $s['id']) ?>"><?= e($s['name']) ?></a>
                   <?php if ($s['description']): ?>
                     <div class="table__muted"><?= e(str_excerpt($s['description'], 78)) ?></div>
-                  <?php endif; ?>
-                  <?php if ((int) $s['example_count'] > 0): ?>
-                    <div class="text-xs" style="color:var(--on-green)">
-                      <?= (int) $s['example_count'] ?> past job<?= (int) $s['example_count'] === 1 ? '' : 's' ?> linked
-                    </div>
                   <?php endif; ?>
                 </td>
                 <td><code class="text-xs"><?= e($s['code']) ?></code></td>
