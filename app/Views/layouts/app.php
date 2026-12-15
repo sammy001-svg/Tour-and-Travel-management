@@ -54,12 +54,9 @@ if ($me && can('jobs.view')) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<?php // The system shares a domain with the company website now, so a
-      // crawler that finds its way in would otherwise index the sign-in
-      // page, the portals and every URL it can reach from them. None of
-      // this belongs in a search result: it is a business system, not
-      // publishing. robots.txt asks crawlers not to fetch these; this
-      // says not to list them even if a URL turns up elsewhere. ?>
+<?php // A business system, not publishing: none of it belongs in a
+      // search result. robots.txt asks crawlers not to fetch anything;
+      // this says not to list a page even if its URL turns up elsewhere. ?>
 <meta name="robots" content="noindex, nofollow">
 <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
 <title><?= e($title ?? 'Dashboard') ?> · <?= e($appName ?? 'Shanfix Technology') ?></title>
@@ -162,8 +159,7 @@ if ($me && can('jobs.view')) {
       <?php
         // ── Sales ──────────────────────────────────────────────────────────
         $showSales = can('leads.view') || can('clients.view')
-                  || can('requests.view') || can('letters.view')
-                  || can('demos.view');
+                  || can('requests.view') || can('letters.view');
       ?>
       <?php if ($showSales): ?>
         <details class="nav-group" data-nav-group="sales"
@@ -179,19 +175,6 @@ if ($me && can('jobs.view')) {
             <?php if (can('leads.view')): ?>
               <a class="nav-link <?= is_active_nav('/leads') ? 'is-active' : '' ?>" href="<?= url('/leads') ?>">
                 <?= icon('target', 'nav-link__icon') ?> Leads
-              </a>
-            <?php endif; ?>
-
-            <?php if (can('demos.view')): ?>
-              <?php // Somebody waiting on a login is somebody who asked to
-                    // be sold to and has not been answered, so the count
-                    // is on the link rather than inside the page. ?>
-              <?php $demosWaiting = \App\Services\DemoRequests::waiting(); ?>
-              <a class="nav-link <?= is_active_nav('/demos') ? 'is-active' : '' ?>" href="<?= url('/demos') ?>">
-                <?= icon('key', 'nav-link__icon') ?> Demo requests
-                <?php if ($demosWaiting > 0): ?>
-                  <span class="nav-link__badge"><?= (int) $demosWaiting ?></span>
-                <?php endif; ?>
               </a>
             <?php endif; ?>
 
@@ -411,12 +394,12 @@ if ($me && can('jobs.view')) {
         // ── Communication ──────────────────────────────────────────────────
         // Every inbox in one place: the ones strangers and clients write
         // into, and the ones we use among ourselves.
-        $showComms = can('mail.use') || can('livechat.use') || can('whatsapp.view')
+        $showComms = can('mail.use') || can('whatsapp.view')
                   || can('documents.view') || can('chat.use') || can('meetings.view');
       ?>
       <?php if ($showComms): ?>
         <details class="nav-group" data-nav-group="comms"
-                 <?= $navOpen('/mail', '/livechat', '/whatsapp', '/notifications', '/chat', '/meetings') ? 'open' : '' ?>>
+                 <?= $navOpen('/mail', '/whatsapp', '/notifications', '/chat', '/meetings') ? 'open' : '' ?>>
           <summary class="nav-group__label">
             <?= icon('message', 'nav-group__icon') ?>
             <span class="nav-group__text">Communication</span>
@@ -429,20 +412,6 @@ if ($me && can('jobs.view')) {
               <a class="nav-link <?= is_active_nav('/mail') ? 'is-active' : '' ?>" href="<?= url('/mail') ?>">
                 <?= icon('mail', 'nav-link__icon') ?> Email
                 <span id="mail-unread-badge" class="nav-link__badge hidden" data-url="<?= url('/mail/unread') ?>"></span>
-              </a>
-            <?php endif; ?>
-
-            <?php // Live chat with people on the website. Distinct from Team
-                  // Chat below, which is colleagues talking to each other —
-                  // this one is a stranger on the marketing site who wants an
-                  // answer now, so the badge counts only those still waiting
-                  // for a human rather than everything unread. ?>
-            <?php if (can('livechat.use')): ?>
-              <a class="nav-link <?= is_active_nav('/livechat') ? 'is-active' : '' ?>" href="<?= url('/livechat') ?>">
-                <?= icon('inbox', 'nav-link__icon') ?> Live Chat
-                <span id="livechat-waiting-badge"
-                      class="nav-link__badge hidden"
-                      data-url="<?= url('/livechat/waiting') ?>"></span>
               </a>
             <?php endif; ?>
 
@@ -485,13 +454,11 @@ if ($me && can('jobs.view')) {
       <?php
         // ── Marketing ──────────────────────────────────────────────────────
         // Us reaching out, rather than someone reaching us.
-        $showMarketing = can('social.view') || can('sms.campaign')
-                      || can('newsletter.view') || can('testimonials.manage')
-                      || can('portfolio.manage');
+        $showMarketing = can('social.view') || can('sms.campaign');
       ?>
       <?php if ($showMarketing): ?>
         <details class="nav-group" data-nav-group="marketing"
-                 <?= $navOpen('/social', '/sms-campaigns', '/newsletter', '/testimonials', '/portfolio') ? 'open' : '' ?>>
+                 <?= $navOpen('/social', '/sms-campaigns') ? 'open' : '' ?>>
           <summary class="nav-group__label">
             <?= icon('send', 'nav-group__icon') ?>
             <span class="nav-group__text">Marketing</span>
@@ -524,24 +491,6 @@ if ($me && can('jobs.view')) {
               <a class="nav-link <?= is_active_nav('/sms-campaigns') ? 'is-active' : '' ?>"
                  href="<?= url('/sms-campaigns') ?>">
                 <?= icon('message', 'nav-link__icon') ?> Text our clients
-              </a>
-            <?php endif; ?>
-
-            <?php if (can('newsletter.view')): ?>
-              <a class="nav-link <?= is_active_nav('/newsletter') ? 'is-active' : '' ?>" href="<?= url('/newsletter') ?>">
-                <?= icon('mail', 'nav-link__icon') ?> Newsletter
-              </a>
-            <?php endif; ?>
-
-            <?php if (can('testimonials.manage')): ?>
-              <a class="nav-link <?= is_active_nav('/testimonials') ? 'is-active' : '' ?>" href="<?= url('/testimonials') ?>">
-                <?= icon('star', 'nav-link__icon') ?> Testimonials
-              </a>
-            <?php endif; ?>
-
-            <?php if (can('portfolio.manage')): ?>
-              <a class="nav-link <?= is_active_nav('/portfolio') ? 'is-active' : '' ?>" href="<?= url('/portfolio') ?>">
-                <?= icon('layers', 'nav-link__icon') ?> Portfolio
               </a>
             <?php endif; ?>
 
@@ -736,12 +685,6 @@ if ($me && can('jobs.view')) {
           <?php if (can('settings.manage')): ?>
             <a class="dropdown__item" href="<?= url('/settings') ?>"><?= icon('settings') ?> Settings</a>
           <?php endif; ?>
-          <?php // Out to the company website. It is the front door of this
-                // domain and the system sits behind it, so without this the
-                // only way across is to edit the address bar. ?>
-          <a class="dropdown__item" href="/" target="_blank" rel="noopener">
-            <?= icon('external-link') ?> Visit our website
-          </a>
           <div class="dropdown__divider"></div>
           <form action="<?= url('/logout') ?>" method="post" data-no-guard>
             <?= csrf_field() ?>

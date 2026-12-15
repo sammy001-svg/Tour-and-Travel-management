@@ -172,25 +172,6 @@ class Auth
         // to a channel they set up themselves.
         'chat.moderate'     => ['admin', 'manager'],
 
-        // Live chat with people on the website. Whoever may hold a
-        // conversation with a customer may answer one here — but what
-        // they actually SEE is narrowed further by which departments
-        // they belong to, in live_department_staff. The permission opens
-        // the inbox; membership decides what is in it.
-        //
-        // Designers, production and general staff are left out: a
-        // stranger asking about prices should reach somebody who can
-        // answer about prices.
-        'livechat.use'      => ['admin', 'manager', 'finance', 'sales', 'reception', 'social', 'social_manager'],
-
-        // Seeing every department regardless of membership, for whoever
-        // is watching the queue as a whole rather than working it.
-        'livechat.view_all' => ['admin', 'manager'],
-
-        // Creating departments, moving staff between them, and the
-        // greeting and office hours the public sees.
-        'livechat.manage'   => ['admin', 'manager'],
-
         // The company's own social media: what is going out this week,
         // what went out last month and how it did.
         //
@@ -220,31 +201,6 @@ class Auth
         // has — that is the manager's to hold, not everyone's who
         // writes a caption.
         'social.accounts'   => ['admin', 'manager', 'social_manager'],
-
-        // The newsletter list from the website footer. Whoever does the
-        // marketing needs it; the export holds only people who asked.
-        'newsletter.view'   => ['admin', 'manager', 'sales', 'social', 'social_manager'],
-
-        // What the website says our clients said. Publishing words under a
-        // client's name is marketing's job, so the same people as the
-        // newsletter.
-        'testimonials.manage' => ['admin', 'manager', 'sales', 'social', 'social_manager'],
-
-        // What the website says we have built, printed and for whom. The
-        // same job and the same people: it is published under a client's
-        // name, with their logo on it, and getting that wrong is a
-        // conversation with the client rather than a typo.
-        'portfolio.manage'  => ['admin', 'manager', 'sales', 'social', 'social_manager'],
-
-        // People asking to see one of the systems we sell. Reading them
-        // is sales work, so sales read them.
-        'demos.view'        => ['admin', 'manager', 'sales'],
-
-        // Handing one a working login is not. Accepting a request sends
-        // somebody outside the company the address of a running system
-        // and the credentials to get into it, and that is an
-        // administrator's to do — which is also what was asked for.
-        'demos.manage'      => ['admin'],
 
         // Everybody's own email. Every role, because everybody has a
         // mailbox; what each person can open is only ever their own.
@@ -342,17 +298,12 @@ class Auth
         'partners'      => ['Partners',         'The reseller programme and what they are owed'],
 
         'mail'          => ['Email',            'Their own mailbox — never anybody else\'s'],
-        'livechat'      => ['Live chat',        'People on the website asking questions'],
         'whatsapp'      => ['WhatsApp',         'The company WhatsApp number'],
         'chat'          => ['Team chat',        'Colleagues talking to each other'],
         'meetings'      => ['Meetings',         'Video calls and their minutes'],
 
         'sms'           => ['Text our clients', 'Sending a text to every client at once'],
         'social'        => ['Social media',     'What we post, when it goes out and how it did'],
-        'newsletter'    => ['Newsletter',       'The mailing list from the website'],
-        'testimonials'  => ['Testimonials',     'What the website says our clients said'],
-        'portfolio'     => ['Portfolio',        'The work the website shows, and whose logos it carries'],
-        'demos'         => ['Demo requests',    'People asking to see a system, and the logins they are sent'],
         'bulksms'       => ['SMS platform',     'The product customers and partners send through'],
 
         'hr'            => ['Staff records',    'Employee records, ID numbers, bank details'],
@@ -401,7 +352,6 @@ class Auth
         'payroll.approve'   => ['Approve a payroll', 'Sign off what HR prepared'],
         'records.delete'    => ['Delete anything', 'Needed on top of the module\'s own permission'],
         'bulksms.settings'  => ['Gateway keys', 'These send as the whole company'],
-        'livechat.view_all' => ['See every department', 'Not only the ones they answer for'],
         'users.manage'      => ['Add and change people', 'Including what everybody else may do'],
     ];
 

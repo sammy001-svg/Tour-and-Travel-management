@@ -255,12 +255,6 @@ $msgUnread         = $portalClientId ? ClientNotifier::unreadMessages((int) $por
           <a class="dropdown__item" href="<?= url('/portal/profile') ?>">
             <?= icon('user') ?> My profile
           </a>
-          <?php // Out to the company website. It is the front door of this
-                // domain and the portal sits behind it, so without this the
-                // only way across is to edit the address bar. ?>
-          <a class="dropdown__item" href="/" target="_blank" rel="noopener">
-            <?= icon('external-link') ?> Visit our website
-          </a>
           <div class="dropdown__divider"></div>
           <form method="post" action="<?= url('/portal/logout') ?>">
             <?= csrf_field() ?>

@@ -94,12 +94,9 @@ $logoSrc = inline_image($logoFile) ?? url('/brand/logo');
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<?php // The system shares a domain with the company website now, so a
-      // crawler that finds its way in would otherwise index the sign-in
-      // page, the portals and every URL it can reach from them. None of
-      // this belongs in a search result: it is a business system, not
-      // publishing. robots.txt asks crawlers not to fetch these; this
-      // says not to list them even if a URL turns up elsewhere. ?>
+<?php // A business system, not publishing: none of it belongs in a
+      // search result. robots.txt asks crawlers not to fetch anything;
+      // this says not to list a page even if its URL turns up elsewhere. ?>
 <meta name="robots" content="noindex, nofollow">
 <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
 <meta name="app-base" content="<?= e(base_path()) ?>">
@@ -214,11 +211,14 @@ $logoSrc = inline_image($logoFile) ?? url('/brand/logo');
       <?php endif; ?>
     </div>
 
-    <?php // The way out, kept on the picture side where it cannot be
-          // mistaken for part of the form. ?>
-    <a class="auth__back" href="/">
-      <?= icon('arrow-left') ?> <span>Back to <?= e($brand['name']) ?></span>
-    </a>
+    <?php // The way back to the chooser, kept on the picture side where it
+          // cannot be mistaken for part of the form. Not shown on the
+          // chooser itself, which is where it leads. ?>
+    <?php if ($badge !== null): ?>
+      <a class="auth__back" href="<?= url('/') ?>">
+        <?= icon('arrow-left') ?> <span>All sign-in options</span>
+      </a>
+    <?php endif; ?>
   </section>
 
   <?php // ── The form side ─────────────────────────────────────────── ?>
@@ -284,7 +284,9 @@ $logoSrc = inline_image($logoFile) ?? url('/brand/logo');
 
         <?php // Repeated for small screens, where the picture side — and
               // the link on it — is only a strip. ?>
-        <a class="auth__backsm" href="/"><?= icon('arrow-left') ?> Back to our website</a>
+        <?php if ($badge !== null): ?>
+          <a class="auth__backsm" href="<?= url('/') ?>"><?= icon('arrow-left') ?> All sign-in options</a>
+        <?php endif; ?>
       </footer>
     </div>
   </main>

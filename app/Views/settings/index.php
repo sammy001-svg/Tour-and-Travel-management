@@ -166,13 +166,12 @@ $tabUrl = static fn(string $t): string => url('/settings?tab=' . $t);
                    value="<?= e($settings['address']) ?>" maxlength="255">
           </div>
 
-          <?php // Shown as icons in the website footer. Only the ones filled
-                // in appear, so leaving a network empty is how you hide it. ?>
+          <?php // The company's own social pages, kept with the rest of its
+                // profile. Leave any network the company does not use empty. ?>
           <div class="field field--full">
             <div class="text-xs uppercase fw-700 text-muted mb-8">Social media</div>
             <span class="field-hint">
-              Shown as icons at the foot of the website. Leave any you do not
-              use empty and its icon will not appear.
+              The company's social media pages. Leave any you do not use empty.
             </span>
           </div>
 

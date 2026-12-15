@@ -228,12 +228,6 @@ if ($partner && $smsOn) {
           <a class="dropdown__item" href="<?= url('/partners/account') ?>">
             <?= icon('user') ?> Your details
           </a>
-          <?php // Out to the company website. It is the front door of this
-                // domain and the system sits behind it, so without this the
-                // only way across is to edit the address bar. ?>
-          <a class="dropdown__item" href="/" target="_blank" rel="noopener">
-            <?= icon('external-link') ?> Visit our website
-          </a>
           <div class="dropdown__divider"></div>
           <form method="post" action="<?= url('/partners/logout') ?>">
             <?= csrf_field() ?>

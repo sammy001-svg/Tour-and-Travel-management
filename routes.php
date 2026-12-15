@@ -87,10 +87,8 @@ $r = $app->router();
 // Three kinds of account sign in here and none of them works in the
 // others' form, so the front door asks which you are. Somebody already
 // signed in is sent straight to whichever of the three they are in.
-// The company website sits in front of all this and owns the front door,
-// so the chooser needs a path of its own — /signin is what the site's
-// header points at. The bare / stays registered because it is still the
-// front door wherever the system is deployed without the site beside it.
+// /signin is kept as a second address for the same page, for anyone who
+// has it bookmarked.
 $r->get('/',       [AuthController::class, 'choose']);
 $r->get('/signin', [AuthController::class, 'choose']);
 $r->get('/login',             [AuthController::class, 'showLogin'], ['guest']);

@@ -1,0 +1,4 @@
+# A private business system: nothing here belongs in a search engine.
+# Every page also carries <meta name="robots" content="noindex, nofollow">.
+User-agent: *
+Disallow: /

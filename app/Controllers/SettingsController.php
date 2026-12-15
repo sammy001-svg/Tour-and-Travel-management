@@ -132,10 +132,9 @@ class SettingsController extends Controller
             'currency'        => strtoupper((string) $request->input('currency', 'KES')),
         ]);
 
-        // Social links, shown as icons in the website footer. A value that
-        // is not a web address is refused rather than saved, because the
-        // footer would otherwise publish a link that goes nowhere — which
-        // is exactly what these fields replaced.
+        // The company's social links. A value that is not a web address is
+        // refused rather than saved, so nothing downstream is handed a link
+        // that goes nowhere.
         $social = [];
 
         foreach (array_keys(Settings::SOCIAL) as $network) {
