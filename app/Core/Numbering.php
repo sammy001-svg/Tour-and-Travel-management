@@ -25,6 +25,7 @@ class Numbering
         'equipment'     => 'equipment_prefix',
         'social_post'   => 'social_post_prefix',
         'tour_package'  => 'tour_package_prefix',
+        'booking'       => 'booking_prefix',
     ];
 
     private const DEFAULTS = [
@@ -43,6 +44,7 @@ class Numbering
         'equipment'     => 'EQP',
         'social_post'   => 'SP',
         'tour_package'  => 'TUR',
+        'booking'       => 'BKG',
     ];
 
     /**

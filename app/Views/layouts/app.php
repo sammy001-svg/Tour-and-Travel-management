@@ -159,6 +159,11 @@ if ($me) {
             <?= icon('chevron-down', 'nav-group__caret') ?>
           </summary>
           <div class="nav-group__items">
+            <?php if (can('bookings.view')): ?>
+              <a class="nav-link <?= is_active_nav('/bookings') ? 'is-active' : '' ?>" href="<?= url('/bookings') ?>">
+                <?= icon('calendar', 'nav-link__icon') ?> Bookings
+              </a>
+            <?php endif; ?>
             <a class="nav-link <?= is_active_nav('/tour-packages') ? 'is-active' : '' ?>" href="<?= url('/tour-packages') ?>">
               <?= icon('package', 'nav-link__icon') ?> Tour packages
             </a>

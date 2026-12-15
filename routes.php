@@ -13,6 +13,7 @@
 
 use App\Controllers\BackupController;
 use App\Controllers\AuthController;
+use App\Controllers\BookingController;
 use App\Controllers\CatalogueImageController;
 use App\Controllers\ChatController;
 use App\Controllers\ClientController;
@@ -484,6 +485,31 @@ $r->group(['auth'], function ($r) {
         $r->post('/tour-packages/{id}',        [TourPackageController::class, 'update']);
         $r->post('/tour-packages/{id}/delete', [TourPackageController::class, 'destroy'], ['permission:records.delete']);
     });
+
+    // -- Bookings (trips clients have booked)
+    //
+    // 'create' before '{id}', or it reads as a booking numbered "create".
+    $r->group(['permission:bookings.view'], function ($r) {
+        $r->get('/bookings',           [BookingController::class, 'index']);
+        $r->get('/bookings/create',    [BookingController::class, 'create']);
+        $r->get('/bookings/{id}',      [BookingController::class, 'show']);
+        $r->get('/bookings/{id}/edit', [BookingController::class, 'edit']);
+    });
+
+    $r->group(['permission:bookings.manage', 'csrf'], function ($r) {
+        $r->post('/bookings',                   [BookingController::class, 'store']);
+        $r->post('/bookings/{id}',              [BookingController::class, 'update']);
+        $r->post('/bookings/{id}/status',       [BookingController::class, 'setStatus']);
+        $r->post('/bookings/{id}/travellers',   [BookingController::class, 'addTraveller']);
+        $r->post('/bookings/{id}/travellers/{travellerId}/delete', [BookingController::class, 'removeTraveller']);
+        $r->post('/bookings/{id}/delete',       [BookingController::class, 'destroy'], ['permission:records.delete']);
+    });
+
+    // Raising the invoice is a finance action, so it carries documents.manage
+    // rather than bookings.manage — a booking clerk records the trip; raising
+    // what the client owes is the office's to do.
+    $r->post('/bookings/{id}/invoice', [BookingController::class, 'raiseInvoice'],
+             ['permission:documents.manage', 'csrf']);
 
     // -- Services
     $r->group(['permission:services.view'], function ($r) {
