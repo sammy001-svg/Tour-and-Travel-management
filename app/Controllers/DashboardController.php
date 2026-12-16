@@ -158,6 +158,47 @@ class DashboardController extends Controller
             ];
         }
 
+        // Tours: the open book of trips and who is travelling soon. Wrapped
+        // because the bookings tables arrive in a migration — a deployment
+        // whose database is a step behind must still render its dashboard
+        // rather than 500 on the landing page.
+        $bookingWidget      = null;
+        $upcomingDepartures = [];
+
+        if (Auth::can('bookings.view')) {
+            try {
+                $bookingWidget = Database::first(
+                    "SELECT
+                        SUM(CASE WHEN status NOT IN ('completed','cancelled') THEN 1 ELSE 0 END) AS open,
+                        SUM(CASE WHEN status NOT IN ('completed','cancelled')
+                                  AND start_date IS NOT NULL
+                                  AND start_date BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 30 DAY)
+                                 THEN 1 ELSE 0 END) AS departing_soon,
+                        COALESCE(SUM(CASE WHEN status <> 'cancelled'
+                                  AND start_date IS NOT NULL
+                                  AND MONTH(start_date) = MONTH(CURDATE())
+                                  AND YEAR(start_date)  = YEAR(CURDATE())
+                                 THEN pax_adults + pax_children ELSE 0 END), 0) AS travellers_this_month
+                       FROM bookings"
+                );
+
+                $upcomingDepartures = Database::all(
+                    "SELECT b.id, b.reference, b.title, b.destination, b.start_date, b.end_date,
+                            b.status, b.pax_adults, b.pax_children, c.name AS client_name
+                       FROM bookings b
+                       JOIN clients c ON c.id = b.client_id
+                      WHERE b.status NOT IN ('completed','cancelled')
+                        AND b.start_date IS NOT NULL
+                        AND b.start_date >= CURDATE()
+                   ORDER BY b.start_date ASC
+                      LIMIT 8"
+                );
+            } catch (\Throwable) {
+                $bookingWidget      = null;
+                $upcomingDepartures = [];
+            }
+        }
+
         // Social media: a fast count of what needs attention this week,
         // only fetched for people who can actually see the module.
         $socialWidget = null;
@@ -188,6 +229,8 @@ class DashboardController extends Controller
             'trend'              => $trend,
             'dueReminders'       => $myReminders !== [],
             'socialWidget'       => $socialWidget,
+            'bookingWidget'      => $bookingWidget,
+            'upcomingDepartures' => $upcomingDepartures,
         ]);
 
     }

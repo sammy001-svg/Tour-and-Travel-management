@@ -45,8 +45,11 @@ if ($booking['start_date']) {
     </div>
   </div>
 
-  <?php if ($canManage): ?>
-    <div class="page-head__actions">
+  <div class="page-head__actions">
+    <a class="btn btn--outline" href="<?= url('/bookings/' . $booking['id'] . '/voucher') ?>" target="_blank" rel="noopener">
+      <?= icon('printer') ?> Voucher
+    </a>
+    <?php if ($canManage): ?>
       <a class="btn btn--outline" href="<?= url('/bookings/' . $booking['id'] . '/edit') ?>"><?= icon('edit') ?> Edit</a>
       <?php if (can('records.delete')): ?>
         <form method="post" action="<?= url('/bookings/' . $booking['id'] . '/delete') ?>" style="display:inline"
@@ -55,8 +58,8 @@ if ($booking['start_date']) {
           <button class="btn btn--outline btn--danger" type="submit"><?= icon('trash') ?> Delete</button>
         </form>
       <?php endif; ?>
-    </div>
-  <?php endif; ?>
+    <?php endif; ?>
+  </div>
 </div>
 
 <div class="grid-sidebar">

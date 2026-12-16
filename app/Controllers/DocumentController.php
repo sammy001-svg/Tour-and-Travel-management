@@ -388,6 +388,21 @@ class DocumentController extends Controller
               )
             : [];
 
+        // If this invoice was raised from a tour booking, link back to it.
+        // Guarded: the bookings table arrives in a migration, and a
+        // document must still open on a database that is a step behind.
+        $linkedBooking = null;
+        if ($type === 'invoice') {
+            try {
+                $linkedBooking = Database::first(
+                    'SELECT id, reference, title FROM bookings WHERE document_id = :id LIMIT 1',
+                    ['id' => $doc['id']]
+                );
+            } catch (\Throwable) {
+                $linkedBooking = null;
+            }
+        }
+
         $this->view('documents/show', [
             'title'       => $doc['doc_number'],
             'type'        => $type,
@@ -398,6 +413,7 @@ class DocumentController extends Controller
             'items'       => $items,
             'payments'    => $payments,
             'related'     => $related,
+            'linkedBooking' => $linkedBooking,
             'pendingStk'  => $pendingStk,
             'stkEnabled'  => Settings::bool('kopokopo_enabled'),
             'emailOn'     => $emailOn,

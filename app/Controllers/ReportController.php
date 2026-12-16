@@ -187,10 +187,78 @@ class ReportController extends Controller
             $range
         );
 
+        // -- Tours: the bookings behind the money, for trips travelling in
+        // the period. Guarded — the bookings tables arrive in a migration,
+        // and the reports page must open on a database a step behind rather
+        // than 500.
+        $tourTotals       = null;
+        $bookingsByStatus = [];
+        $byPackage        = [];
+        $byDestination    = [];
+
+        try {
+            $tourTotals = Database::first(
+                "SELECT COUNT(*) AS bookings,
+                        COALESCE(SUM(pax_adults + pax_children), 0) AS travellers,
+                        COALESCE(SUM(total_amount), 0) AS value
+                   FROM bookings
+                  WHERE status <> 'cancelled'
+                    AND start_date BETWEEN :from AND :to",
+                $range
+            );
+
+            $bookingsByStatus = Database::all(
+                "SELECT status, COUNT(*) AS count, COALESCE(SUM(total_amount), 0) AS value
+                   FROM bookings
+                  WHERE start_date BETWEEN :from AND :to
+               GROUP BY status
+               ORDER BY value DESC",
+                $range
+            );
+
+            $byPackage = Database::all(
+                "SELECT COALESCE(p.name, 'Bespoke / no package') AS name,
+                        COUNT(*) AS bookings,
+                        COALESCE(SUM(b.pax_adults + b.pax_children), 0) AS pax,
+                        COALESCE(SUM(b.total_amount), 0) AS value
+                   FROM bookings b
+              LEFT JOIN tour_packages p ON p.id = b.package_id
+                  WHERE b.status <> 'cancelled'
+                    AND b.start_date BETWEEN :from AND :to
+               GROUP BY b.package_id, name
+               ORDER BY value DESC
+                  LIMIT 10",
+                $range
+            );
+
+            $byDestination = Database::all(
+                "SELECT COALESCE(NULLIF(TRIM(destination), ''), 'Unspecified') AS destination,
+                        COUNT(*) AS bookings,
+                        COALESCE(SUM(total_amount), 0) AS value
+                   FROM bookings
+                  WHERE status <> 'cancelled'
+                    AND start_date BETWEEN :from AND :to
+               GROUP BY destination
+               ORDER BY value DESC
+                  LIMIT 10",
+                $range
+            );
+        } catch (\Throwable) {
+            $tourTotals       = null;
+            $bookingsByStatus = [];
+            $byPackage        = [];
+            $byDestination    = [];
+        }
+
         $this->view('reports/index', [
             'title'           => 'Reports',
             'from'            => $from,
             'to'              => $to,
+            'tourTotals'       => $tourTotals,
+            'bookingsByStatus' => $bookingsByStatus,
+            'byPackage'        => $byPackage,
+            'byDestination'    => $byDestination,
+            'bookingStatuses'  => BookingController::STATUSES,
             'revenue'         => $revenue,
             'expenses'        => $expenses,
             'grossProfit'     => $collected - $spent,

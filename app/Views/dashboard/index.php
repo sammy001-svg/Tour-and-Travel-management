@@ -103,6 +103,12 @@ $greeting = $hour < 12 ? 'Good morning' : ($hour < 17 ? 'Good afternoon' : 'Good
     if (can('clients.view')) {
         $tiles[] = ['clients', 'users', (int) $counts['clients'], 'Active clients', ''];
     }
+    if (can('bookings.view') && $bookingWidget) {
+        $tiles[] = ['bookings', 'calendar', (int) ($bookingWidget['open'] ?? 0), 'Open bookings', ''];
+        if ((int) ($bookingWidget['departing_soon'] ?? 0) > 0) {
+            $tiles[] = ['bookings?when=upcoming', 'map-pin', (int) $bookingWidget['departing_soon'], 'Departing in 30 days', ''];
+        }
+    }
     if (can('documents.view')) {
         $tiles[] = ['quotations', 'file-text', (int) $counts['open_quotes'], 'Open quotations', ''];
         $tiles[] = ['invoices?status=overdue', 'alert-triangle', (int) $counts['overdue_invoices'], 'Overdue invoices', 'text-red'];
@@ -129,6 +135,56 @@ $greeting = $hour < 12 ? 'Good morning' : ($hour < 17 ? 'Good afternoon' : 'Good
 
 <div class="grid-sidebar">
   <div>
+    <?php if (can('bookings.view') && $upcomingDepartures): ?>
+      <div class="card">
+        <div class="card__head">
+          <?= icon('map-pin') ?>
+          <div>
+            <div class="card__title">Upcoming departures</div>
+            <div class="card__sub">Trips leaving soonest first</div>
+          </div>
+          <div class="card__actions">
+            <a class="btn btn--ghost btn--sm" href="<?= url('/bookings?when=upcoming') ?>">All bookings</a>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="table table--compact">
+            <thead><tr><th>Booking</th><th>Client</th><th>Departs</th><th class="num">People</th><th>Status</th></tr></thead>
+            <tbody>
+              <?php foreach ($upcomingDepartures as $d):
+                  $pax  = (int) $d['pax_adults'] + (int) $d['pax_children'];
+                  $tone = match ($d['status']) {
+                      'confirmed', 'travelling' => 'navy',
+                      'deposit_paid'            => 'amber',
+                      'paid', 'completed'       => 'green',
+                      'cancelled'               => 'red',
+                      default                   => 'grey',
+                  };
+                  $days = (int) floor((strtotime($d['start_date']) - strtotime('today')) / 86400);
+              ?>
+                <tr>
+                  <td>
+                    <a class="table__primary" href="<?= url('/bookings/' . $d['id']) ?>"><?= e($d['title']) ?></a>
+                    <div class="table__muted">
+                      <code class="text-xs"><?= e($d['reference']) ?></code>
+                      <?php if ($d['destination']): ?> · <?= e($d['destination']) ?><?php endif; ?>
+                    </div>
+                  </td>
+                  <td class="text-sm"><a href="<?= url('/clients/' . $d['client_id']) ?>"><?= e($d['client_name']) ?></a></td>
+                  <td class="text-sm">
+                    <?= e(fdate($d['start_date'])) ?>
+                    <div class="text-xs text-muted"><?= $days === 0 ? 'today' : ($days === 1 ? 'tomorrow' : 'in ' . $days . 'd') ?></div>
+                  </td>
+                  <td class="num"><?= $pax ?></td>
+                  <td><span class="badge badge--<?= $tone ?>"><?= e(\App\Controllers\BookingController::STATUSES[$d['status']] ?? $d['status']) ?></span></td>
+                </tr>
+              <?php endforeach; ?>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    <?php endif; ?>
+
     <?php if (can('reports.view')): ?>
       <div class="card">
         <div class="card__head">

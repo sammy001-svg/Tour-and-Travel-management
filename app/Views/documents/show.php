@@ -584,6 +584,22 @@ $paidPct = $total > 0 ? min(100, ($paid / $total) * 100) : 0;
         </div>
       </div>
     <?php endif; ?>
+
+    <?php if (!empty($linkedBooking)): ?>
+      <div class="card">
+        <div class="card__head"><div class="card__title">Tour booking</div></div>
+        <div class="card__body--flush">
+          <a class="conv" href="<?= url('/bookings/' . $linkedBooking['id']) ?>">
+            <span class="conv__hash"><?= icon('map-pin') ?></span>
+            <span class="conv__meta">
+              <span class="conv__name"><?= e($linkedBooking['reference']) ?></span>
+              <span class="conv__preview"><?= e($linkedBooking['title']) ?></span>
+            </span>
+            <span class="conv__right"><?= icon('chevron-right') ?></span>
+          </a>
+        </div>
+      </div>
+    <?php endif; ?>
   </aside>
 </div>
 

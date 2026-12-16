@@ -97,6 +97,99 @@ foreach ($pipeline as $p) {
   </div>
 </div>
 
+<?php if ($tourTotals && (int) $tourTotals['bookings'] > 0): ?>
+  <?php
+    $tourTone = static fn(string $s): string => match ($s) {
+        'confirmed', 'travelling' => 'navy',
+        'deposit_paid'            => 'amber',
+        'paid', 'completed'       => 'green',
+        'cancelled'               => 'red',
+        default                   => 'grey',
+    };
+  ?>
+  <h2 style="margin:26px 0 10px;font-size:15px"><?= icon('map-pin') ?> Tours — trips travelling this period</h2>
+
+  <div class="stat-grid">
+    <div class="stat stat--navy">
+      <div class="stat__label">Bookings</div>
+      <div class="stat__value"><?= number_format((int) $tourTotals['bookings']) ?></div>
+      <div class="stat__meta">Departing <?= e(fdate($from)) ?> – <?= e(fdate($to)) ?></div>
+    </div>
+    <div class="stat stat--navy">
+      <div class="stat__label">Travellers</div>
+      <div class="stat__value"><?= number_format((int) $tourTotals['travellers']) ?></div>
+      <div class="stat__meta">Across all bookings</div>
+    </div>
+    <div class="stat stat--green">
+      <div class="stat__label">Trip value</div>
+      <div class="stat__value"><?= e(money_short((float) $tourTotals['value'])) ?></div>
+      <div class="stat__meta">Agreed booking prices</div>
+    </div>
+  </div>
+
+  <?php if ($bookingsByStatus): ?>
+    <div class="card">
+      <div class="card__head"><div><div class="card__title">Bookings by status</div></div></div>
+      <div class="card__body">
+        <div class="flex flex-wrap gap-16">
+          <?php foreach ($bookingsByStatus as $s): ?>
+            <div class="flex items-center gap-8">
+              <span class="badge badge--<?= $tourTone($s['status']) ?>"><?= e($bookingStatuses[$s['status']] ?? $s['status']) ?></span>
+              <span class="fw-700"><?= (int) $s['count'] ?></span>
+              <span class="text-muted text-sm"><?= e(money_short((float) $s['value'])) ?></span>
+            </div>
+          <?php endforeach; ?>
+        </div>
+      </div>
+    </div>
+  <?php endif; ?>
+
+  <div class="row">
+    <div class="col card">
+      <div class="card__head"><div><div class="card__title">Top packages</div><div class="card__sub">By trip value</div></div></div>
+      <div class="table-wrap">
+        <table class="table table--compact">
+          <thead><tr><th>Package</th><th class="num">Bookings</th><th class="num">Travellers</th><th class="num">Value</th></tr></thead>
+          <tbody>
+            <?php if (!$byPackage): ?>
+              <tr><td colspan="4" class="text-muted text-sm">Nothing in this period.</td></tr>
+            <?php endif; ?>
+            <?php foreach ($byPackage as $p): ?>
+              <tr>
+                <td><?= e($p['name']) ?></td>
+                <td class="num"><?= (int) $p['bookings'] ?></td>
+                <td class="num"><?= (int) $p['pax'] ?></td>
+                <td class="num fw-600"><?= e(money_short((float) $p['value'])) ?></td>
+              </tr>
+            <?php endforeach; ?>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="col card">
+      <div class="card__head"><div><div class="card__title">Top destinations</div><div class="card__sub">By trip value</div></div></div>
+      <div class="table-wrap">
+        <table class="table table--compact">
+          <thead><tr><th>Destination</th><th class="num">Bookings</th><th class="num">Value</th></tr></thead>
+          <tbody>
+            <?php if (!$byDestination): ?>
+              <tr><td colspan="3" class="text-muted text-sm">Nothing in this period.</td></tr>
+            <?php endif; ?>
+            <?php foreach ($byDestination as $d): ?>
+              <tr>
+                <td><?= e($d['destination']) ?></td>
+                <td class="num"><?= (int) $d['bookings'] ?></td>
+                <td class="num fw-600"><?= e(money_short((float) $d['value'])) ?></td>
+              </tr>
+            <?php endforeach; ?>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+<?php endif; ?>
+
 <div class="card">
   <div class="card__head">
     <div>

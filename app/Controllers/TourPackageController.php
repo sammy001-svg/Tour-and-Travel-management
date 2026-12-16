@@ -109,11 +109,78 @@ class TourPackageController extends Controller
     {
         $package = $this->findOrFail($request->paramInt('id'));
 
+        $itinerary = Database::all(
+            'SELECT * FROM tour_itinerary_items WHERE package_id = :id ORDER BY sort_order, day_number, id',
+            ['id' => $package['id']]
+        );
+
         $this->view('tour-packages/show', [
             'title'        => $package['name'],
             'package'      => $package,
+            'itinerary'    => $itinerary,
             'pricingTypes' => self::PRICING_TYPES,
         ]);
+    }
+
+    /** Add one day to a package's itinerary. */
+    public function addItineraryItem(Request $request): void
+    {
+        $this->authorize('packages.manage');
+
+        $package = $this->findOrFail($request->paramInt('id'));
+
+        $title = trim((string) $request->input('title'));
+        if ($title === '') {
+            Session::error('A day needs a title.');
+            Response::to('/tour-packages/' . $package['id']);
+        }
+
+        $count = (int) Database::scalar(
+            'SELECT COUNT(*) FROM tour_itinerary_items WHERE package_id = :id',
+            ['id' => $package['id']],
+            0
+        );
+
+        // Day number defaults to the next one, but can be set by hand for a
+        // "day 0" arrival night or two entries on one day.
+        $day = $request->int('day_number');
+        if ($day <= 0) {
+            $day = $count + 1;
+        }
+
+        Database::insert('tour_itinerary_items', [
+            'package_id'  => (int) $package['id'],
+            'day_number'  => $day,
+            'title'       => mb_substr($title, 0, 200),
+            'description' => trim((string) $request->input('description')) ?: null,
+            'overnight'   => trim((string) $request->input('overnight')) ?: null,
+            'meals'       => trim((string) $request->input('meals')) ?: null,
+            'sort_order'  => $count,
+        ]);
+
+        ActivityLog::record('tour_itinerary_added', 'tour_package', (int) $package['id'],
+            'Added itinerary day to ' . $package['name']);
+
+        Session::success('Day added to the itinerary.');
+        Response::to('/tour-packages/' . $package['id']);
+    }
+
+    /** Remove one day from a package's itinerary. */
+    public function removeItineraryItem(Request $request): void
+    {
+        $this->authorize('packages.manage');
+
+        $package = $this->findOrFail($request->paramInt('id'));
+
+        // Scoped to this package, so an id from another one is simply not
+        // found rather than removed.
+        Database::run(
+            'DELETE FROM tour_itinerary_items WHERE id = :iid AND package_id = :pid',
+            ['iid' => $request->paramInt('itemId'), 'pid' => $package['id']]
+        );
+
+        Session::success('Itinerary day removed.');
+        Response::to('/tour-packages/' . $package['id']);
     }
 
     public function edit(Request $request): void

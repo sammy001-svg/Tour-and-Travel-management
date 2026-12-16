@@ -483,6 +483,8 @@ $r->group(['auth'], function ($r) {
     $r->group(['permission:packages.manage', 'csrf'], function ($r) {
         $r->post('/tour-packages',             [TourPackageController::class, 'store']);
         $r->post('/tour-packages/{id}',        [TourPackageController::class, 'update']);
+        $r->post('/tour-packages/{id}/itinerary', [TourPackageController::class, 'addItineraryItem']);
+        $r->post('/tour-packages/{id}/itinerary/{itemId}/delete', [TourPackageController::class, 'removeItineraryItem']);
         $r->post('/tour-packages/{id}/delete', [TourPackageController::class, 'destroy'], ['permission:records.delete']);
     });
 
@@ -490,10 +492,11 @@ $r->group(['auth'], function ($r) {
     //
     // 'create' before '{id}', or it reads as a booking numbered "create".
     $r->group(['permission:bookings.view'], function ($r) {
-        $r->get('/bookings',           [BookingController::class, 'index']);
-        $r->get('/bookings/create',    [BookingController::class, 'create']);
-        $r->get('/bookings/{id}',      [BookingController::class, 'show']);
-        $r->get('/bookings/{id}/edit', [BookingController::class, 'edit']);
+        $r->get('/bookings',             [BookingController::class, 'index']);
+        $r->get('/bookings/create',      [BookingController::class, 'create']);
+        $r->get('/bookings/{id}',        [BookingController::class, 'show']);
+        $r->get('/bookings/{id}/edit',   [BookingController::class, 'edit']);
+        $r->get('/bookings/{id}/voucher',[BookingController::class, 'voucher']);
     });
 
     $r->group(['permission:bookings.manage', 'csrf'], function ($r) {

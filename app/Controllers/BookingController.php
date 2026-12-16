@@ -178,6 +178,77 @@ class BookingController extends Controller
         ]);
     }
 
+    /**
+     * The printable booking voucher — the confirmation handed or emailed
+     * to the traveller. Rendered on the print layout, so the browser's
+     * "Save as PDF" turns it into a document; no PDF library is bundled,
+     * the same approach the invoices use.
+     *
+     * A read, so bookings.view is enough — anyone who may see the booking
+     * may print its voucher.
+     */
+    public function voucher(Request $request): void
+    {
+        $booking = $this->findOrFail($request->paramInt('id'));
+
+        $client = Database::first(
+            'SELECT id, name, contact_person, email, phone, address, city
+               FROM clients WHERE id = :id',
+            ['id' => $booking['client_id']]
+        );
+
+        $package = $booking['package_id']
+            ? Database::first(
+                'SELECT id, name, code, summary, inclusions, exclusions FROM tour_packages WHERE id = :id',
+                ['id' => $booking['package_id']]
+              )
+            : null;
+
+        // The package's day-by-day plan, if it has one. Guarded: the
+        // itinerary table arrives in its own migration.
+        $itinerary = [];
+        if ($package) {
+            try {
+                $itinerary = Database::all(
+                    'SELECT day_number, title, description, overnight, meals
+                       FROM tour_itinerary_items
+                      WHERE package_id = :id
+                   ORDER BY sort_order, day_number, id',
+                    ['id' => $package['id']]
+                );
+            } catch (\Throwable) {
+                $itinerary = [];
+            }
+        }
+
+        $travellers = Database::all(
+            'SELECT * FROM booking_travellers WHERE booking_id = :id ORDER BY is_lead DESC, sort_order, id',
+            ['id' => $booking['id']]
+        );
+
+        $invoice = $booking['document_id']
+            ? Database::first(
+                "SELECT doc_number, status, total, amount_paid, balance
+                   FROM documents WHERE id = :id AND doc_type = 'invoice'",
+                ['id' => $booking['document_id']]
+              )
+            : null;
+
+        $this->view('bookings/voucher', [
+            'title'          => 'Voucher ' . $booking['reference'],
+            'booking'        => $booking,
+            'client'         => $client,
+            'package'        => $package,
+            'itinerary'      => $itinerary,
+            'travellers'     => $travellers,
+            'invoice'        => $invoice,
+            'company'        => Settings::company(),
+            'statuses'       => self::STATUSES,
+            'travellerTypes' => self::TRAVELLER_TYPES,
+            'autoPrint'      => $request->query('auto') === '1',
+        ], 'print');
+    }
+
     public function edit(Request $request): void
     {
         $this->authorize('bookings.manage');
