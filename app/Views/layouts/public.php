@@ -14,7 +14,7 @@
   // from this tag. Without it every such request is rejected as forged.
 ?>
 <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
-<title><?= e($title ?? 'Document') ?> · <?= e(setting('company_name', 'Shanfix Technology')) ?></title>
+<title><?= e($title ?? 'Document') ?> · <?= e(setting('company_name', 'Tour & Travel')) ?></title>
 <?= css_tag() ?>
 <link rel="icon" href="<?= asset('img/favicon.svg') ?>" type="image/svg+xml">
 </head>

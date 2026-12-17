@@ -242,7 +242,7 @@ class StaffNotifier
         }
 
         $html .= '<p style="margin:0;font-size:12px;color:#8A97A6">'
-               . e(Settings::get('company_name', 'Shanfix Technology'))
+               . e(Settings::get('company_name', 'Tour & Travel'))
                . ' — internal notification</p></div>';
 
         return $html;

@@ -75,7 +75,7 @@ $a = $account ?? null;
       <div class="field">
         <label class="label" for="mb_sig">Signature</label>
         <textarea class="textarea" id="mb_sig" name="signature" rows="4" maxlength="2000"
-                  placeholder="Jane Wanjiru&#10;Sales, Shanfix Technology&#10;+254 7XX XXX XXX"><?= e($a['signature'] ?? '') ?></textarea>
+                  placeholder="Jane Wanjiru&#10;Tour Consultant, Tour &amp; Travel&#10;+254 7XX XXX XXX"><?= e($a['signature'] ?? '') ?></textarea>
         <span class="field-hint">Added to the end of every message you send.</span>
       </div>
 

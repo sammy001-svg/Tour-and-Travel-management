@@ -758,7 +758,7 @@ class DocumentController extends Controller
                     'heading'     => $section['heading'],
                     'body'        => strtr($section['body'], [
                         '{client_name}'  => $source['client_name'],
-                        '{company_name}' => Settings::get('company_name', 'Shanfix Technology'),
+                        '{company_name}' => Settings::get('company_name', 'Tour & Travel'),
                     ]),
                     'sort_order'  => $i,
                 ]);

@@ -47,7 +47,7 @@ if ($me) {
       // this says not to list a page even if its URL turns up elsewhere. ?>
 <meta name="robots" content="noindex, nofollow">
 <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
-<title><?= e($title ?? 'Dashboard') ?> · <?= e($appName ?? 'Shanfix Technology') ?></title>
+<title><?= e($title ?? 'Dashboard') ?> · <?= e($appName ?? 'Tour & Travel') ?></title>
 <?php
   // Runs before the stylesheet is applied and before anything paints, so a
   // user who chose light mode never sees a dark frame flash first. It is
@@ -80,7 +80,7 @@ if ($me) {
 <?php // iOS ignores the manifest and wants its own tags. ?>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="<?= e(setting('company_name', 'Shanfix')) ?>">
+<meta name="apple-mobile-web-app-title" content="<?= e(setting('company_name', 'Tour & Travel')) ?>">
 <link rel="apple-touch-icon" href="<?= url('icon-192.png') ?>">
 </head>
 <body>
@@ -97,13 +97,12 @@ if ($me) {
     <a class="sidebar__brand" href="<?= url('/dashboard') ?>" style="text-decoration:none">
       <?php if (setting('company_logo')): ?>
         <img class="sidebar__logo" src="<?= url('brand/logo') ?>"
-             alt="<?= e(setting('company_name', 'Shanfix Technology')) ?>">
+             alt="<?= e(setting('company_name', 'Tour & Travel')) ?>">
       <?php else: ?>
-        <span class="sidebar__mark">SF</span>
+        <span class="sidebar__mark">TT</span>
       <?php endif; ?>
       <span>
-        <span class="sidebar__name">Shanfix</span>
-        <span class="sidebar__sub">TECHNOLOGY</span>
+        <span class="sidebar__name"><?= e(setting('company_name', 'Tour & Travel')) ?></span>
       </span>
     </a>
 

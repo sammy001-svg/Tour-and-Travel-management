@@ -11,7 +11,7 @@
       // search result. robots.txt asks crawlers not to fetch anything;
       // this says not to list a page even if its URL turns up elsewhere. ?>
 <meta name="robots" content="noindex, nofollow">
-<title><?= e($title ?? 'Document') ?> · <?= e($appName ?? 'Shanfix Technology') ?></title>
+<title><?= e($title ?? 'Document') ?> · <?= e($appName ?? 'Tour & Travel') ?></title>
 <?= css_tag() ?>
 <link rel="icon" href="<?= asset('img/favicon.svg') ?>" type="image/svg+xml">
 </head>

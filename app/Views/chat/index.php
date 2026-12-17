@@ -22,7 +22,7 @@ $lastDay = null;
 <div class="page-head">
   <div class="page-head__text">
     <h1>Team Chat</h1>
-    <div class="page-head__sub">Direct messages and channels for the Shanfix team.</div>
+    <div class="page-head__sub">Direct messages and channels for the team.</div>
   </div>
   <div class="page-head__actions">
     <a class="btn btn--outline" href="<?= url('/chat/search') ?>">

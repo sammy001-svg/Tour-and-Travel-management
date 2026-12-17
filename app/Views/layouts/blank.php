@@ -9,7 +9,7 @@
       // this says not to list a page even if its URL turns up elsewhere. ?>
 <meta name="robots" content="noindex, nofollow">
 <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
-<title><?= e($title ?? 'Sign in') ?> · <?= e($appName ?? 'Shanfix Technology') ?></title>
+<title><?= e($title ?? 'Sign in') ?> · <?= e($appName ?? 'Tour & Travel') ?></title>
 <?php // Applies the saved theme before anything paints — see layouts/app.php. ?>
 <script nonce="<?= e(csp_nonce()) ?>">
   (function () {

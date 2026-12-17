@@ -908,7 +908,7 @@ class PortalController extends Controller
         }
 
         StaffNotifier::notify(
-            StaffNotifier::withRole(['admin', 'manager', 'production', 'designer']),
+            StaffNotifier::withRole(['admin', 'manager', 'operations', 'consultant']),
             [
                 'event'       => 'portal_upload',
                 'title'       => ($me['client_name'] ?? 'A client') . ' has sent ' . $saved . ' file(s)',

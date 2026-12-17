@@ -1,5 +1,5 @@
 -- =====================================================================
--- Shanfix Technology - starter data
+-- Tour & Travel - starter data
 -- Run AFTER schema.sql
 -- Default login: admin@shanfix.co.ke / Shanfix@2026   (CHANGE ON FIRST LOGIN)
 -- =====================================================================
@@ -20,13 +20,13 @@ ON DUPLICATE KEY UPDATE name = VALUES(name);
 -- Company & document settings
 -- ---------------------------------------------------------------------
 INSERT INTO settings (setting_key, setting_value) VALUES
-  ('company_name',        'Shanfix Technology'),
-  ('company_tagline',     'Printing, Branding & Software Solutions'),
-  ('company_email',       'info@shanfix.co.ke'),
+  ('company_name',        'Tour & Travel'),
+  ('company_tagline',     'Tours, Safaris & Travel'),
+  ('company_email',       'info@example.com'),
   ('company_phone',       '+254 700 000 000'),
   ('company_address',     'Nairobi, Kenya'),
   ('company_kra_pin',     ''),
-  ('company_website',     'www.shanfix.co.ke'),
+  ('company_website',     'www.example.com'),
   ('company_logo',        ''),
   ('currency',            'KES'),
   ('vat_rate',            '16'),
@@ -41,7 +41,7 @@ INSERT INTO settings (setting_key, setting_value) VALUES
   ('quotation_validity_days', '30'),
   ('invoice_due_days',    '14'),
   ('quotation_terms',     'Quotation valid for 30 days from date of issue. 60% deposit required to commence work. Prices are subject to change without prior notice.'),
-  ('invoice_terms',       'Payment due within 14 days. Pay via M-Pesa Till or bank transfer using the invoice number as reference. Goods remain the property of Shanfix Technology until paid in full.'),
+  ('invoice_terms',       'Payment due within 14 days. Pay via M-Pesa Till or bank transfer using the invoice number as reference. Goods remain the property of the company until paid in full.'),
   -- Left blank on purpose: a half-filled "Account No: —" must never reach a
   -- client. Fill this in under Settings > Documents before invoicing.
   ('bank_details',        ''),

@@ -52,7 +52,7 @@ class Mailer
         $this->username   = $username   ?? (string) Settings::get('smtp_username', '');
         $this->password   = $password   ?? (string) Settings::get('smtp_password', '');
         $this->fromEmail  = $fromEmail  ?? (string) Settings::get('smtp_from_email', '');
-        $this->fromName   = $fromName   ?? (string) Settings::get('smtp_from_name', 'Shanfix Technology');
+        $this->fromName   = $fromName   ?? (string) Settings::get('smtp_from_name', 'Tour & Travel');
         $this->replyTo    = $replyTo    ?? (string) Settings::get('smtp_reply_to', '');
     }
 

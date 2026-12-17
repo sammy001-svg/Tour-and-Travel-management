@@ -142,7 +142,7 @@ class ClientOtp
      */
     public static function send(string $email, string $code, ?string $phone = null): array
     {
-        $company = Settings::get('company_name', 'Shanfix Technology');
+        $company = Settings::get('company_name', 'Tour & Travel');
         $minutes = (string) self::minutes();
 
         $context = [

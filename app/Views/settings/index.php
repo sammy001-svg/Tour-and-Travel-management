@@ -668,7 +668,7 @@ $tabUrl = static fn(string $t): string => url('/settings?tab=' . $t);
             <div class="field">
               <label class="label" for="smtp_from_name">From name</label>
               <input class="input" id="smtp_from_name" name="smtp_from_name" maxlength="120"
-                     value="<?= e(setting('smtp_from_name', 'Shanfix Technology')) ?>">
+                     value="<?= e(setting('smtp_from_name', 'Tour & Travel')) ?>">
             </div>
 
             <div class="field field--full">

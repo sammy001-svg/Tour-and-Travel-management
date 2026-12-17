@@ -94,8 +94,8 @@ $viewUrl = static function (string $mode): string {
       <div class="empty__icon"><?= icon('layers') ?></div>
       <div class="empty__title">No services found</div>
       <p class="empty__text">
-        List the services Shanfix offers — website development, custom software, design,
-        branding — so they can be added to quotations in one click.
+        List the services you offer — tours, transfers, accommodation and
+        extras — so they can be added to quotations in one click.
       </p>
       <?php if (can('services.manage')): ?>
         <a class="btn btn--primary" href="<?= url('/services/create') ?>"><?= icon('plus') ?> New service</a>

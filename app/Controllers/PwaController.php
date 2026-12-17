@@ -43,8 +43,8 @@ class PwaController extends Controller
      */
     public function manifestData(): array
     {
-        $name  = (string) Settings::get('company_name', 'Shanfix Technology');
-        $short = mb_substr(explode(' ', trim($name))[0] ?: 'Shanfix', 0, 12);
+        $name  = (string) Settings::get('company_name', 'Tour & Travel');
+        $short = mb_substr(explode(' ', trim($name))[0] ?: 'Tours', 0, 12);
 
         $icons = [];
         foreach (self::ICON_SIZES as $size) {

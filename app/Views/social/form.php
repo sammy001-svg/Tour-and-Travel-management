@@ -110,7 +110,7 @@ $chosen = array_map('intval', array_column($targets, 'account_id'));
             <div class="card__title">Picture</div>
             <div class="card__sub">
               Up to <?= (int) setting('social_images_max', 10) ?>. Resized on the way in,
-              so the original size off the designer's machine is fine.
+              so the original size off your machine is fine.
             </div>
           </div>
         </div>

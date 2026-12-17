@@ -41,7 +41,7 @@ class App
         $this->securityHeaders();
 
         // Values every view can rely on.
-        View::share('appName', Settings::get('company_name', Config::get('app.name', 'Shanfix Technology')));
+        View::share('appName', Settings::get('company_name', Config::get('app.name', 'Tour & Travel')));
         View::share('flashes', Session::pullFlash());
 
         return $this;

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Setup required · Shanfix Technology</title>
+<title>Setup required · Tour &amp; Travel</title>
 <style>
   body { font: 15px/1.6 -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
          background: #F3F6F9; color: #0F1E2E; margin: 0; padding: 48px 20px; }
@@ -26,7 +26,7 @@
 <body>
 <div class="box">
   <div class="box__head">
-    <h1>Shanfix Technology — setup required</h1>
+    <h1>Tour &amp; Travel — setup required</h1>
     <p>The application has not been configured yet.</p>
   </div>
   <div class="box__body">

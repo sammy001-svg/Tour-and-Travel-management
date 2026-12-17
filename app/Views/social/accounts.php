@@ -146,7 +146,7 @@ require_once APP_PATH . '/Views/partials/icons.php';
             <div class="field">
               <label class="label" for="newName">Name <span class="req">*</span></label>
               <input class="input" id="newName" name="name" maxlength="80" required
-                     placeholder="Shanfix Technology">
+                     placeholder="Tour &amp; Travel">
             </div>
 
             <div class="field">

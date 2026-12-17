@@ -132,7 +132,7 @@ class Settings
     public static function company(): array
     {
         return [
-            'name'    => self::get('company_name', 'Shanfix Technology'),
+            'name'    => self::get('company_name', 'Tour & Travel'),
             'tagline' => self::get('company_tagline', ''),
             'email'   => self::get('company_email', ''),
             'phone'   => self::get('company_phone', ''),

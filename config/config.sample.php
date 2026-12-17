@@ -1,6 +1,6 @@
 <?php
 /**
- * Shanfix Technology BMS - configuration
+ * Tour & Travel — configuration
  *
  * Copy this file to config.php and fill in your cPanel database details.
  * config.php is git-ignored and must never be committed.
@@ -14,8 +14,8 @@ return [
     'db' => [
         'host'     => 'localhost',
         'port'     => 3306,
-        'database' => 'cpaneluser_shanfix',
-        'username' => 'cpaneluser_shanfix',
+        'database' => 'cpaneluser_tours',
+        'username' => 'cpaneluser_tours',
         'password' => '',
         'charset'  => 'utf8mb4',
     ],
@@ -24,11 +24,11 @@ return [
     // Application
     // -----------------------------------------------------------------
     'app' => [
-        'name'     => 'Shanfix Technology',
+        'name'     => 'Tour & Travel',
 
         // Full public URL of the app, no trailing slash.
         // Used to build KopoKopo callback URLs and links in emails.
-        'url'      => 'https://erp.shanfix.co.ke',
+        'url'      => 'https://your-domain.example',
 
         // 'production' hides error details from users. Use 'development' locally.
         'env'      => 'production',

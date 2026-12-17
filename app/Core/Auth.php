@@ -31,11 +31,12 @@ class Auth
         'finance'    => 'Finance — invoicing, payments, expenses and reports',
         'hr'         => 'HR — staff records, pay and payroll',
         'sales'      => 'Sales — leads, clients, quotations and invoices',
-        'production' => 'Production — job cards, artwork, printing and delivery notes',
-        'designer'   => 'Designer — artwork requests, proofs and client approvals',
+        'consultant' => 'Tour consultant — plans trips: builds packages, quotations and bookings for clients',
+        'operations' => 'Operations — runs confirmed trips: bookings, suppliers, logistics and departures',
+        'guide'      => 'Guide / driver — sees their assigned trips and the travellers on them; no money or reports',
         'social'     => 'Social media — planning posts, writing them and recording how they did',
         'social_manager' => 'Social media manager — everything the social media role does, plus approving what goes out and owning the profiles',
-        'reception'  => 'Reception — front desk: walk-in clients and enquiries, quotations, taking payment, job status',
+        'reception'  => 'Reception — front desk: walk-in clients and enquiries, quotations, taking payment, booking status',
         'staff'      => 'Staff — read-only across modules, plus team chat',
     ];
 
@@ -51,29 +52,29 @@ class Auth
      * anyone's account.
      */
     private const PERMISSIONS = [
-        'dashboard.view'    => ['admin', 'manager', 'finance', 'sales', 'production', 'reception', 'staff', 'designer', 'hr', 'social', 'social_manager'],
+        'dashboard.view'    => ['admin', 'manager', 'finance', 'sales', 'consultant', 'operations', 'guide', 'reception', 'staff', 'hr', 'social', 'social_manager'],
 
-        'inventory.view'    => ['admin', 'manager', 'finance', 'sales', 'production', 'reception', 'staff', 'designer'],
-        'inventory.manage'  => ['admin', 'manager', 'production'],
+        'inventory.view'    => ['admin', 'manager', 'finance', 'sales', 'consultant', 'operations', 'reception', 'staff'],
+        'inventory.manage'  => ['admin', 'manager', 'operations'],
 
-        'services.view'     => ['admin', 'manager', 'finance', 'sales', 'production', 'reception', 'staff', 'designer'],
+        'services.view'     => ['admin', 'manager', 'finance', 'sales', 'consultant', 'operations', 'reception', 'staff'],
         'services.manage'   => ['admin', 'manager'],
 
         // The tour catalogue — the trips we sell. Anyone client-facing may
         // look one up to answer a question or quote from it; changing what
         // is offered and at what price is a management decision.
-        'packages.view'     => ['admin', 'manager', 'finance', 'sales', 'reception', 'staff'],
-        'packages.manage'   => ['admin', 'manager'],
+        'packages.view'     => ['admin', 'manager', 'finance', 'sales', 'consultant', 'operations', 'guide', 'reception', 'staff'],
+        'packages.manage'   => ['admin', 'manager', 'consultant'],
 
         // Bookings — the trips clients have actually booked. The front
         // desk and sales make and manage them; finance needs to see them
         // against the money. Deleting one is governed by records.delete on
         // top of this.
-        'bookings.view'     => ['admin', 'manager', 'finance', 'sales', 'reception', 'staff'],
-        'bookings.manage'   => ['admin', 'manager', 'sales', 'reception'],
+        'bookings.view'     => ['admin', 'manager', 'finance', 'sales', 'consultant', 'operations', 'guide', 'reception', 'staff'],
+        'bookings.manage'   => ['admin', 'manager', 'sales', 'consultant', 'operations', 'reception'],
 
-        'clients.view'      => ['admin', 'manager', 'finance', 'sales', 'production', 'reception', 'staff', 'designer', 'social', 'social_manager'],
-        'clients.manage'    => ['admin', 'manager', 'sales', 'reception'],
+        'clients.view'      => ['admin', 'manager', 'finance', 'sales', 'consultant', 'operations', 'guide', 'reception', 'staff', 'social', 'social_manager'],
+        'clients.manage'    => ['admin', 'manager', 'sales', 'consultant', 'reception'],
         'clients.delete'    => ['admin'],
 
         // Deleting anything at all. Held alongside whatever permission
@@ -87,25 +88,25 @@ class Auth
 
         // Company letters. Anyone client-facing may read what was sent;
         // writing one puts the company's name on it, so that is narrower.
-        'letters.view'      => ['admin', 'manager', 'sales', 'finance', 'reception'],
-        'letters.manage'    => ['admin', 'manager', 'sales'],
+        'letters.view'      => ['admin', 'manager', 'sales', 'consultant', 'finance', 'reception'],
+        'letters.manage'    => ['admin', 'manager', 'sales', 'consultant'],
 
-        'leads.view'        => ['admin', 'manager', 'sales', 'reception', 'staff'],
+        'leads.view'        => ['admin', 'manager', 'sales', 'consultant', 'reception', 'staff'],
         // Everyone else sees only the leads allocated to them. Reception
         // is included because they log walk-ins before anyone owns them.
         'leads.view_all'    => ['admin', 'manager', 'reception'],
-        'leads.manage'      => ['admin', 'manager', 'sales', 'reception'],
+        'leads.manage'      => ['admin', 'manager', 'sales', 'consultant', 'reception'],
         'leads.delete'      => ['admin', 'manager'],
 
-        'documents.view'    => ['admin', 'manager', 'finance', 'sales', 'production', 'reception', 'staff', 'designer'],
-        'documents.manage'  => ['admin', 'manager', 'finance', 'sales', 'reception'],
+        'documents.view'    => ['admin', 'manager', 'finance', 'sales', 'consultant', 'operations', 'reception', 'staff'],
+        'documents.manage'  => ['admin', 'manager', 'finance', 'sales', 'consultant', 'reception'],
         'documents.delete'  => ['admin', 'manager'],
 
         // Reception may see what is owed and send an STK push to collect it,
         // but recording or reversing a payment stays with finance.
-        'payments.view'     => ['admin', 'manager', 'finance', 'sales', 'reception'],
+        'payments.view'     => ['admin', 'manager', 'finance', 'sales', 'consultant', 'reception'],
         'payments.manage'   => ['admin', 'manager', 'finance'],
-        'payments.stk'      => ['admin', 'manager', 'finance', 'sales', 'reception'],
+        'payments.stk'      => ['admin', 'manager', 'finance', 'sales', 'consultant', 'reception'],
 
         'expenses.view'     => ['admin', 'manager', 'finance'],
         'expenses.manage'   => ['admin', 'manager', 'finance'],
@@ -113,15 +114,15 @@ class Auth
         // Recurring services — hosting, domains, retainers. Reception can
         // look one up to answer "when does our site renew?"; changing the
         // arrangement or its price is for sales, finance and management.
-        'subscriptions.view'   => ['admin', 'manager', 'finance', 'sales', 'reception'],
+        'subscriptions.view'   => ['admin', 'manager', 'finance', 'sales', 'consultant', 'reception'],
         'subscriptions.manage' => ['admin', 'manager', 'finance'],
 
         // Staff records and pay.
         //
         // Its own role rather than folded into 'manager', because an
         // employee record carries what that person earns, their ID number
-        // and their bank account. A production manager needs none of that
-        // to run a print floor, and every extra pair of eyes on a payroll
+        // and their bank account. An operations lead needs none of that
+        // to run departures, and every extra pair of eyes on a payroll
         // is a place it can leak from.
         //
         // Preparing a payroll and approving one are deliberately different
@@ -135,15 +136,15 @@ class Auth
         'payroll.approve'   => ['admin'],
         'payroll.pay'       => ['admin', 'finance'],
 
-        // The machines. Nearly everyone needs to look one up — whether the
-        // laminator is out of action decides what can be promised today —
-        // but changing the register is for the people answerable for it.
-        'equipment.view'    => ['admin', 'manager', 'finance', 'production', 'designer', 'sales', 'reception', 'staff', 'hr', 'social', 'social_manager'],
-        'equipment.manage'  => ['admin', 'manager', 'production'],
+        // The vehicles and equipment. Nearly everyone needs to look one up —
+        // whether a vehicle is off the road decides what can be promised
+        // today — but changing the register is for the people answerable for it.
+        'equipment.view'    => ['admin', 'manager', 'finance', 'operations', 'consultant', 'guide', 'sales', 'reception', 'staff', 'hr', 'social', 'social_manager'],
+        'equipment.manage'  => ['admin', 'manager', 'operations'],
 
         'reports.view'      => ['admin', 'manager', 'finance'],
 
-        'chat.use'          => ['admin', 'manager', 'finance', 'sales', 'production', 'reception', 'staff', 'designer', 'hr', 'social', 'social_manager'],
+        'chat.use'          => ['admin', 'manager', 'finance', 'sales', 'consultant', 'operations', 'guide', 'reception', 'staff', 'hr', 'social', 'social_manager'],
 
         // Who may put people into a channel or take them out. The
         // channel's own creator can do it too — see ChatController —
@@ -154,13 +155,11 @@ class Auth
         // The company's own social media: what is going out this week,
         // what went out last month and how it did.
         //
-        // Designers are in deliberately. Nearly every post is a picture
-        // somebody in the studio made, and the person who made it is
-        // the one who knows which version is the right one — leaving
-        // them out means the caption and the artwork are put together
-        // by somebody who has not seen the artwork.
-        'social.view'       => ['admin', 'manager', 'sales', 'designer', 'social', 'social_manager'],
-        'social.manage'     => ['admin', 'manager', 'sales', 'designer', 'social', 'social_manager'],
+        // Consultants are in deliberately. They are the people talking to
+        // travellers all day, so they know which trips are worth posting
+        // about and which photographs from a departure are the ones to use.
+        'social.view'       => ['admin', 'manager', 'sales', 'consultant', 'social', 'social_manager'],
+        'social.manage'     => ['admin', 'manager', 'sales', 'consultant', 'social', 'social_manager'],
 
         // Saying yes to what goes out under the company's name. Not the
         // same authority as writing it, and deliberately not held by
@@ -183,26 +182,26 @@ class Auth
 
         // Everybody's own email. Every role, because everybody has a
         // mailbox; what each person can open is only ever their own.
-        'mail.use'          => ['admin', 'manager', 'finance', 'hr', 'sales', 'production', 'designer', 'reception', 'staff', 'social', 'social_manager'],
+        'mail.use'          => ['admin', 'manager', 'finance', 'hr', 'sales', 'consultant', 'operations', 'guide', 'reception', 'staff', 'social', 'social_manager'],
 
         // The company WhatsApp is one number answered by many people.
-        // Everyone client-facing can read and reply; production and general
+        // Everyone client-facing can read and reply; operations and general
         // staff have no reason to be inside a customer's conversation.
-        'whatsapp.view'     => ['admin', 'manager', 'finance', 'sales', 'reception'],
-        'whatsapp.send'     => ['admin', 'manager', 'finance', 'sales', 'reception'],
+        'whatsapp.view'     => ['admin', 'manager', 'finance', 'sales', 'consultant', 'reception'],
+        'whatsapp.send'     => ['admin', 'manager', 'finance', 'sales', 'consultant', 'reception'],
 
         // Meetings are a workplace tool, like the chat: anyone on the team
         // can call one and take minutes in it. Only management can delete
         // a meeting, because its minutes are a record of what was agreed.
-        'meetings.view'     => ['admin', 'manager', 'finance', 'sales', 'production', 'reception', 'staff', 'designer', 'social', 'social_manager'],
-        'meetings.manage'   => ['admin', 'manager', 'finance', 'sales', 'production', 'reception', 'staff', 'designer', 'social', 'social_manager'],
+        'meetings.view'     => ['admin', 'manager', 'finance', 'sales', 'consultant', 'operations', 'guide', 'reception', 'staff', 'social', 'social_manager'],
+        'meetings.manage'   => ['admin', 'manager', 'finance', 'sales', 'consultant', 'operations', 'guide', 'reception', 'staff', 'social', 'social_manager'],
         'meetings.delete'   => ['admin', 'manager'],
 
         // Buying binds the company to a supplier and changes what stock is
         // valued at, so it sits with the people who answer for the money.
-        'purchases.view'    => ['admin', 'manager', 'finance', 'production'],
+        'purchases.view'    => ['admin', 'manager', 'finance', 'operations'],
         'purchases.manage'  => ['admin', 'manager', 'finance'],
-        'purchases.receive' => ['admin', 'manager', 'finance', 'production'],
+        'purchases.receive' => ['admin', 'manager', 'finance', 'operations'],
         'purchases.delete'  => ['admin', 'manager'],
 
         // A campaign texts every client at once and spends real SMS units,
@@ -967,7 +966,7 @@ class Auth
 
         // An exception set for this person settles it, either way. Asked
         // before the roles, because that is what an exception is for:
-        // this salesperson may also buy, that designer may not see costs.
+        // this salesperson may also buy, that guide may not see costs.
         $overrides = self::overridesFor();
 
         if (array_key_exists($permission, $overrides)) {
@@ -1033,7 +1032,7 @@ class Auth
      * The question every "who should this be assigned to?" box is really
      * asking. A role list alone gets it wrong in both directions now:
      * it would leave out the salesperson granted purchasing by hand, and
-     * offer the designer whose access to costs was taken away.
+     * offer the guide whose access to costs was taken away.
      *
      * Ordered by name, because these fill a picker.
      *
